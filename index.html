@@ -110,13 +110,13 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .cal-chip{background:#21262d;border:1px solid #30363d;border-radius:4px;padding:2px 6px;color:#c9d1d9}
 
 
-/* Indicador discreto de sync no botão Calibrar + bloco Google Planilhas */
+/* Indicador discreto de sync no botão Calibrar + status automático Google Planilhas */
 .sync-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6e7681;margin-left:5px;vertical-align:middle;transition:background .2s,box-shadow .2s}
 .sync-dot.ok{background:#3fb950;box-shadow:0 0 6px rgba(63,185,80,0.65)}
 .sync-dot.busy{background:#facc15;box-shadow:0 0 6px rgba(250,204,21,0.65)}
 .sync-dot.err{background:#f85149;box-shadow:0 0 6px rgba(248,81,73,0.65)}
 
-.sync-box{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.sync-box{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:4px;margin-top:2px}
 .sync-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .sync-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
 .sync-title b{color:#58a6ff}
@@ -124,19 +124,6 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .sync-pill.ok{color:#3fb950;border-color:rgba(63,185,80,0.5);background:rgba(63,185,80,0.1)}
 .sync-pill.busy{color:#facc15;border-color:rgba(250,204,21,0.5);background:rgba(250,204,21,0.1)}
 .sync-pill.err{color:#f85149;border-color:rgba(248,81,73,0.5);background:rgba(248,81,73,0.1)}
-.sync-toggle{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#c9d1d9;cursor:pointer;font-weight:600}
-.sync-toggle input{accent-color:#3fb950;width:12px;height:12px;cursor:pointer}
-.sync-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sync-field{display:flex;align-items:center;gap:4px;flex:1;min-width:190px}
-.sync-field.token{flex:0 1 210px;min-width:165px}
-.sync-lbl{font-size:10px;font-weight:700;color:#8b949e;white-space:nowrap}
-.sync-input{flex:1;min-width:0;background:#161b22;border:1px solid #30363d;color:#f0f6fc;border-radius:6px;padding:4px 7px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;outline:none;user-select:text;-webkit-user-select:text}
-.sync-input:focus{border-color:#58a6ff}
-.sync-eye{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;line-height:18px}
-.sync-eye:hover{border-color:#484f58}
-.sync-btn{background:#1f6feb;border:1px solid #58a6ff;color:#fff;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
-.sync-btn:hover{background:#388bfd}
-.sync-btn:disabled{opacity:0.55;cursor:wait}
 .sync-note{font-size:10px;color:#8b949e;line-height:1.35}
 .sync-note.err{color:#f85149}
 
@@ -355,31 +342,13 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
     </div>
     <div class="cal-shots-list" id="calShotsList"></div>
 
-    <!-- Sincronização com Google Planilhas via Apps Script (URL pré-preenchida; Token salvo apenas neste navegador) -->
+    <!-- Sincronização 100% automática com Google Planilhas (sem token e sem precisar clicar) -->
     <div class="sync-box" id="syncPanel">
       <div class="sync-head">
-        <span class="sync-title">Sincronização <b>Google Planilhas</b> (Apps Script)</span>
-        <div class="sync-row">
-          <label class="sync-toggle" title="Ativar/desativar sincronização automática com a planilha">
-            <input type="checkbox" id="syncEnabledCheck" checked onchange="toggleSyncEnabled(this.checked)">
-            <span>Auto-sync</span>
-          </label>
-          <span class="sync-pill" id="syncStatusPill">Aguardando</span>
-        </div>
+        <span class="sync-title">Nuvem <b>Google Planilhas</b> · Envio automático</span>
+        <span class="sync-pill" id="syncStatusPill">Conectando...</span>
       </div>
-      <div class="sync-row">
-        <div class="sync-field">
-          <span class="sync-lbl">URL:</span>
-          <input type="url" id="syncUrlInput" class="sync-input" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false">
-        </div>
-        <div class="sync-field token">
-          <span class="sync-lbl">Token:</span>
-          <input type="password" id="syncTokenInput" class="sync-input" placeholder="WRITE_TOKEN do script" autocomplete="off" spellcheck="false">
-          <button type="button" class="sync-eye" id="syncEyeBtn" onclick="toggleSyncTokenVis()" title="Mostrar/ocultar token">👁</button>
-        </div>
-        <button type="button" class="sync-btn" id="syncNowBtn" onclick="saveSyncConfigAndSync()">↻ Sincronizar</button>
-      </div>
-      <div class="sync-note" id="syncStatusMsg">O token fica salvo somente neste navegador (não vai para o código). Em outro PC/celular, basta colar o mesmo Token e clicar em Sincronizar.</div>
+      <div class="sync-note" id="syncStatusMsg">Sincronização automática ativa: os dados são enviados e carregados da planilha sem token e sem precisar clicar.</div>
     </div>
   </div>
 </div>
@@ -1242,27 +1211,23 @@ mCanvas.addEventListener('pointermove', (e) => {
 mCanvas.addEventListener('pointerup', () => { state.draggingMap = null; });
 mCanvas.addEventListener('pointercancel', () => { state.draggingMap = null; });
 
-// === PERSISTÊNCIA LOCAL + SINCRONIZAÇÃO GOOGLE PLANILHAS (APPS SCRIPT) ===
+// === PERSISTÊNCIA LOCAL + SINCRONIZAÇÃO AUTOMÁTICA GOOGLE PLANILHAS (SEM TOKEN) ===
 const STORAGE_KEY = 'aduka_calc_cal_v1';
-const SYNC_CFG_KEY = 'aduka_calc_sync_v1';
-const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyIwNl8BJuyxzABjBDMGE9_-wGdnCZvZsbZMWAnjizeoJuSPkYd3BIrpj2YcVAjh1JL/exec';
-
-let syncCfg = {
-  url: DEFAULT_SYNC_URL,
-  token: '',
-  enabled: true
-};
+const SYNC_URL = 'https://script.google.com/macros/s/AKfycbyIwNl8BJuyxzABjBDMGE9_-wGdnCZvZsbZMWAnjizeoJuSPkYd3BIrpj2YcVAjh1JL/exec';
 
 let syncRuntime = {
   inFlight: false,
   debounceTimer: null,
+  retryTimer: null,
+  retryCount: 0,
   pushQueued: false,
+  pendingDirty: false,
   pendingReset: false,
   logQueue: [],
   lastPullAt: 0,
   lastOkAt: 0,
   statusCls: '',
-  statusLabel: 'Local',
+  statusLabel: 'Conectando...',
   statusMsg: ''
 };
 
@@ -1308,6 +1273,7 @@ function saveSettings(opts) {
       if (syncRuntime.logQueue.length > 20) syncRuntime.logQueue.shift();
     }
     if (o.forceReset) syncRuntime.pendingReset = true;
+    syncRuntime.pendingDirty = true;
     scheduleCloudPush(!!o.immediate);
   }
 }
@@ -1329,27 +1295,6 @@ function loadSettings() {
   } catch (e) {}
 }
 
-function loadSyncConfig() {
-  try {
-    const raw = localStorage.getItem(SYNC_CFG_KEY);
-    if (!raw) return;
-    const c = JSON.parse(raw);
-    if (typeof c.url === 'string' && c.url.trim()) syncCfg.url = c.url.trim();
-    if (typeof c.token === 'string') syncCfg.token = c.token;
-    if (typeof c.enabled === 'boolean') syncCfg.enabled = c.enabled;
-  } catch (e) {}
-}
-
-function saveSyncConfig() {
-  try {
-    localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({
-      url: syncCfg.url,
-      token: syncCfg.token,
-      enabled: syncCfg.enabled
-    }));
-  } catch (e) {}
-}
-
 function fmtTimeHHMM(ts) {
   if (!ts) return '';
   try {
@@ -1362,7 +1307,7 @@ function fmtTimeHHMM(ts) {
 
 function setSyncStatus(cls, label, msg) {
   syncRuntime.statusCls = cls || '';
-  syncRuntime.statusLabel = label || 'Local';
+  syncRuntime.statusLabel = label || 'Auto';
   if (msg !== undefined) syncRuntime.statusMsg = msg;
   updateSyncUI();
 }
@@ -1371,7 +1316,6 @@ function updateSyncUI() {
   const dot = document.getElementById('syncDot');
   const pill = document.getElementById('syncStatusPill');
   const msgEl = document.getElementById('syncStatusMsg');
-  const btn = document.getElementById('syncNowBtn');
   if (dot) dot.className = 'sync-dot' + (syncRuntime.statusCls ? ' ' + syncRuntime.statusCls : '');
   if (pill) {
     pill.className = 'sync-pill' + (syncRuntime.statusCls ? ' ' + syncRuntime.statusCls : '');
@@ -1381,59 +1325,6 @@ function updateSyncUI() {
     msgEl.textContent = syncRuntime.statusMsg;
     msgEl.className = 'sync-note' + (syncRuntime.statusCls === 'err' ? ' err' : '');
   }
-  if (btn) btn.disabled = syncRuntime.inFlight;
-}
-
-function populateSyncInputs() {
-  const uEl = document.getElementById('syncUrlInput');
-  const tEl = document.getElementById('syncTokenInput');
-  const cEl = document.getElementById('syncEnabledCheck');
-  if (uEl) uEl.value = syncCfg.url || '';
-  if (tEl) tEl.value = syncCfg.token || '';
-  if (cEl) cEl.checked = !!syncCfg.enabled;
-  updateSyncUI();
-}
-
-function readSyncInputsToConfig() {
-  const uEl = document.getElementById('syncUrlInput');
-  const tEl = document.getElementById('syncTokenInput');
-  const cEl = document.getElementById('syncEnabledCheck');
-  if (uEl) syncCfg.url = uEl.value.trim();
-  if (tEl) syncCfg.token = tEl.value.trim();
-  if (cEl) syncCfg.enabled = !!cEl.checked;
-  saveSyncConfig();
-}
-
-function isValidSyncUrl(url) {
-  return typeof url === 'string' && /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(url.trim());
-}
-
-function toggleSyncEnabled(checked) {
-  syncCfg.enabled = !!checked;
-  saveSyncConfig();
-  if (syncCfg.enabled) {
-    syncNow(true);
-  } else {
-    clearTimeout(syncRuntime.debounceTimer);
-    setSyncStatus('', 'Desativado', 'Sincronização pausada; dados seguem salvos somente neste navegador.');
-  }
-}
-
-function toggleSyncTokenVis() {
-  const inp = document.getElementById('syncTokenInput');
-  if (!inp) return;
-  inp.type = inp.type === 'password' ? 'text' : 'password';
-}
-
-function saveSyncConfigAndSync() {
-  readSyncInputsToConfig();
-  if (!syncCfg.enabled) {
-    syncCfg.enabled = true;
-    const cEl = document.getElementById('syncEnabledCheck');
-    if (cEl) cEl.checked = true;
-    saveSyncConfig();
-  }
-  syncNow(true);
 }
 
 function applyRemoteState(rem) {
@@ -1466,38 +1357,49 @@ async function fetchWithTimeout(url, options, timeoutMs) {
   }
 }
 
-function handleSyncApiError(errCodeOrText) {
+function scheduleAutoRetry(fn) {
+  if (syncRuntime.retryCount >= 2) return;
+  syncRuntime.retryCount += 1;
+  clearTimeout(syncRuntime.retryTimer);
+  syncRuntime.retryTimer = setTimeout(fn, 6000 * syncRuntime.retryCount);
+}
+
+function handleSyncApiError(errCodeOrText, retryFn) {
   const s = String(errCodeOrText || '').toLowerCase();
   if (s.includes('unauthorized')) {
-    setSyncStatus('err', 'Token inválido', 'Acesso negado: preencha o mesmo WRITE_TOKEN configurado no Apps Script e toque em ↻ Sincronizar.');
+    setSyncStatus('err', 'Script c/ token', 'O Apps Script implantado ainda exige WRITE_TOKEN. Remova a verificação de token no script e publique uma nova versão.');
   } else if (s.includes('abort')) {
-    setSyncStatus('err', 'Tempo esgotado', 'A planilha demorou para responder. Os dados ficaram salvos localmente; tente novamente.');
+    setSyncStatus('err', 'Tempo esgotado', 'A planilha demorou para responder (salvo localmente; nova tentativa automática em instantes).');
+    if (retryFn) scheduleAutoRetry(retryFn);
   } else {
-    setSyncStatus('err', 'Falha sync', 'Não foi possível conectar à planilha (dados seguros localmente). Confira URL, Token e implantação "Qualquer pessoa".');
+    setSyncStatus('err', 'Falha nuvem', 'Sem conexão com a planilha no momento (dados salvos localmente; envio automático assim que reconectar).');
+    if (retryFn) scheduleAutoRetry(retryFn);
   }
 }
 
 function scheduleCloudPush(immediate) {
-  if (!syncCfg.enabled || !isValidSyncUrl(syncCfg.url)) return;
   clearTimeout(syncRuntime.debounceTimer);
+  clearTimeout(syncRuntime.retryTimer);
+  syncRuntime.retryCount = 0;
   if (immediate) {
     flushCloudPush();
   } else {
-    setSyncStatus('busy', 'Pendente...', 'Alteração salva localmente; enviando para a planilha...');
-    syncRuntime.debounceTimer = setTimeout(() => flushCloudPush(), 1500);
+    setSyncStatus('busy', 'Pendente...', 'Alteração salva localmente; enviando automaticamente para a planilha...');
+    syncRuntime.debounceTimer = setTimeout(() => flushCloudPush(), 1200);
   }
 }
 
 async function flushCloudPush() {
-  if (!syncCfg.enabled || !isValidSyncUrl(syncCfg.url)) return;
   if (syncRuntime.inFlight) {
     syncRuntime.pushQueued = true;
     return;
   }
 
+  clearTimeout(syncRuntime.debounceTimer);
   syncRuntime.inFlight = true;
   syncRuntime.pushQueued = false;
-  setSyncStatus('busy', 'Enviando...', 'Salvando calibração e contadores na planilha Google...');
+  syncRuntime.pendingDirty = false;
+  setSyncStatus('busy', 'Enviando...', 'Salvando automaticamente na planilha Google...');
 
   const logEntry = syncRuntime.logQueue.length > 0 ? syncRuntime.logQueue.shift() : null;
   const forceReset = syncRuntime.pendingReset;
@@ -1505,7 +1407,6 @@ async function flushCloudPush() {
 
   try {
     const bodyObj = {
-      token: syncCfg.token || '',
       state: buildSyncStatePayload(),
       forceReset: !!forceReset
     };
@@ -1515,7 +1416,7 @@ async function flushCloudPush() {
     }
 
     // text/plain evita preflight OPTIONS (contorno padrão de CORS no Apps Script)
-    const res = await fetchWithTimeout(syncCfg.url.trim(), {
+    const res = await fetchWithTimeout(SYNC_URL, {
       method: 'POST',
       redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1529,23 +1430,26 @@ async function flushCloudPush() {
     if (!res.ok || !data || !data.ok) {
       if (logEntry) syncRuntime.logQueue.unshift(logEntry);
       if (forceReset) syncRuntime.pendingReset = true;
-      handleSyncApiError((data && data.error) || ('HTTP ' + res.status));
+      syncRuntime.pendingDirty = true;
+      handleSyncApiError((data && data.error) || ('HTTP ' + res.status), () => flushCloudPush());
       return;
     }
 
+    syncRuntime.retryCount = 0;
     if (data.skipped && data.state) {
       applyRemoteState(data.state);
       syncRuntime.lastOkAt = Date.now();
-      setSyncStatus('ok', 'Atualizado ' + fmtTimeHHMM(syncRuntime.lastOkAt), 'A planilha tinha dados mais recentes; este aparelho foi atualizado.');
+      setSyncStatus('ok', 'Atualizado ' + fmtTimeHHMM(syncRuntime.lastOkAt), 'A nuvem tinha dados mais recentes; este aparelho foi atualizado automaticamente.');
     } else {
       syncRuntime.lastOkAt = Date.now();
       const extra = logEntry ? ' + histórico' : '';
-      setSyncStatus('ok', 'Sync ' + fmtTimeHHMM(syncRuntime.lastOkAt), `Sincronizado com Google Planilhas às ${fmtTimeHHMM(syncRuntime.lastOkAt)}${extra}.`);
+      setSyncStatus('ok', 'Salvo ' + fmtTimeHHMM(syncRuntime.lastOkAt), `Enviado automaticamente para Google Planilhas às ${fmtTimeHHMM(syncRuntime.lastOkAt)}${extra}.`);
     }
   } catch (err) {
     if (logEntry) syncRuntime.logQueue.unshift(logEntry);
     if (forceReset) syncRuntime.pendingReset = true;
-    handleSyncApiError(err && err.name === 'AbortError' ? 'abort' : String(err));
+    syncRuntime.pendingDirty = true;
+    handleSyncApiError(err && err.name === 'AbortError' ? 'abort' : String(err), () => flushCloudPush());
   } finally {
     syncRuntime.inFlight = false;
     updateSyncUI();
@@ -1556,25 +1460,16 @@ async function flushCloudPush() {
 }
 
 async function syncNow(forceManual) {
-  if (!syncCfg.enabled) {
-    setSyncStatus('', 'Desativado', 'Sincronização desativada.');
-    return;
-  }
-  if (!isValidSyncUrl(syncCfg.url)) {
-    setSyncStatus('err', 'URL inválida', 'Informe a URL /exec válida do seu Web App do Google Apps Script.');
-    return;
-  }
   if (syncRuntime.inFlight) return;
-  if (!forceManual && Date.now() - syncRuntime.lastPullAt < 20000) return;
+  if (!forceManual && Date.now() - syncRuntime.lastPullAt < 5000) return;
 
   syncRuntime.lastPullAt = Date.now();
   syncRuntime.inFlight = true;
-  setSyncStatus('busy', 'Sincronizando...', 'Consultando última calibração na planilha Google...');
+  setSyncStatus('busy', 'Sincronizando...', 'Buscando última calibração na planilha Google...');
 
   let needPushAfter = false;
   try {
-    const sep = syncCfg.url.includes('?') ? '&' : '?';
-    const qUrl = `${syncCfg.url.trim()}${sep}token=${encodeURIComponent(syncCfg.token || '')}&t=${Date.now()}`;
+    const qUrl = `${SYNC_URL}?t=${Date.now()}`;
     const res = await fetchWithTimeout(qUrl, {
       method: 'GET',
       redirect: 'follow',
@@ -1586,10 +1481,11 @@ async function syncNow(forceManual) {
     try { data = JSON.parse(txt); } catch (e) {}
 
     if (!res.ok || !data || !data.ok) {
-      handleSyncApiError((data && data.error) || ('HTTP ' + res.status));
+      handleSyncApiError((data && data.error) || ('HTTP ' + res.status), () => syncNow(true));
       return;
     }
 
+    syncRuntime.retryCount = 0;
     const rem = data.state || {};
     const remTs = Number(rem.updatedAt) || 0;
     const locTs = Number(state.updatedAt) || 0;
@@ -1597,27 +1493,36 @@ async function syncNow(forceManual) {
     if (remTs > locTs) {
       applyRemoteState(rem);
       syncRuntime.lastOkAt = Date.now();
-      setSyncStatus('ok', 'Sync ' + fmtTimeHHMM(syncRuntime.lastOkAt), `Calibração puxada da planilha (${fmtTimeHHMM(syncRuntime.lastOkAt)}): Auto ${state.autoWfFactor} · Y ${state.yRatio}% · ${state.calShots.length} tiros.`);
+      setSyncStatus('ok', 'Sync ' + fmtTimeHHMM(syncRuntime.lastOkAt), `Calibração carregada automaticamente (${fmtTimeHHMM(syncRuntime.lastOkAt)}): Auto ${state.autoWfFactor} · Y ${state.yRatio}% · ${state.calShots.length} tiros.`);
     } else if (locTs > remTs || (remTs === 0 && hasLocalCalibrationData())) {
       needPushAfter = true;
     } else {
       syncRuntime.lastOkAt = Date.now();
-      setSyncStatus('ok', 'Sync ' + fmtTimeHHMM(syncRuntime.lastOkAt), `Sincronizado com a planilha (${fmtTimeHHMM(syncRuntime.lastOkAt)}).`);
+      setSyncStatus('ok', 'Sync ' + fmtTimeHHMM(syncRuntime.lastOkAt), `Sincronizado automaticamente com a planilha (${fmtTimeHHMM(syncRuntime.lastOkAt)}).`);
     }
   } catch (err) {
-    handleSyncApiError(err && err.name === 'AbortError' ? 'abort' : String(err));
+    handleSyncApiError(err && err.name === 'AbortError' ? 'abort' : String(err), () => syncNow(true));
   } finally {
     syncRuntime.inFlight = false;
     updateSyncUI();
-    if (needPushAfter) {
+    if (needPushAfter || syncRuntime.pushQueued || syncRuntime.logQueue.length > 0 || syncRuntime.pendingReset) {
       flushCloudPush();
     }
   }
 }
 
 window.addEventListener('online', () => {
-  if (syncCfg.enabled && isValidSyncUrl(syncCfg.url)) {
-    if (syncRuntime.logQueue.length > 0 || syncRuntime.pendingReset || syncRuntime.pushQueued) {
+  syncRuntime.retryCount = 0;
+  if (syncRuntime.pendingDirty || syncRuntime.logQueue.length > 0 || syncRuntime.pendingReset || syncRuntime.pushQueued) {
+    flushCloudPush();
+  } else {
+    syncNow(true);
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    if (syncRuntime.pendingDirty || syncRuntime.logQueue.length > 0 || syncRuntime.pendingReset || syncRuntime.pushQueued) {
       flushCloudPush();
     } else {
       syncNow(false);
@@ -1625,9 +1530,21 @@ window.addEventListener('online', () => {
   }
 });
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && syncCfg.enabled && isValidSyncUrl(syncCfg.url)) {
-    syncNow(false);
+window.addEventListener('pagehide', () => {
+  if (syncRuntime.pendingDirty && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+    try {
+      const logEntry = syncRuntime.logQueue.length > 0 ? syncRuntime.logQueue[0] : null;
+      const bodyObj = {
+        state: buildSyncStatePayload(),
+        forceReset: !!syncRuntime.pendingReset
+      };
+      if (logEntry) {
+        bodyObj.event = logEntry.event;
+        bodyObj.logShot = logEntry.logShot;
+      }
+      const blob = new Blob([JSON.stringify(bodyObj)], { type: 'text/plain;charset=utf-8' });
+      navigator.sendBeacon(SYNC_URL, blob);
+    } catch (e) {}
   }
 });
 
@@ -2404,18 +2321,12 @@ function toggleFull() {
 }
 
 loadSettings();
-loadSyncConfig();
 document.getElementById('autoWfCheck').checked = state.autoWf;
-populateSyncInputs();
 syncWindDeg();
 buildDirectionGrids();
 buildWindGrid();
 updateAll();
-if (syncCfg.enabled && isValidSyncUrl(syncCfg.url)) {
-  syncNow(false);
-} else if (!syncCfg.enabled) {
-  setSyncStatus('', 'Desativado', 'Sincronização pausada; dados seguem salvos localmente.');
-}
+syncNow(false);
 </script>
 </body>
 </html>
