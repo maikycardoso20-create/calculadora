@@ -16,43 +16,66 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .app-title span{color:#58a6ff}
 .map-select{background:#0d1117;border:1px solid #30363d;color:#e6edf3;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600;cursor:pointer;outline:none}
 .map-select:focus{border-color:#58a6ff}
-.btn-top{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
+.btn-top{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s}
+.btn-top:hover{border-color:#484f58;background:#292f38}
 .btn-top:active{background:#30363d}
-#appPanel{padding:6px 8px;max-width:860px;margin:0 auto}
-.main-row{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
-.compass-card{width:178px;min-width:178px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
-.compass-wrap{position:relative;width:154px;height:154px;touch-action:none}
-#compassCanvas{width:154px;height:154px;display:block;cursor:pointer;touch-action:none}
+
+#appPanel{padding:8px;max-width:920px;margin:0 auto}
+.layout-grid{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
+
+/* Coluna esquerda: Bússola + Teclado numérico de vento (0 a 26) */
+.left-col{width:208px;min-width:208px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.compass-wrap{position:relative;width:158px;height:158px;touch-action:none}
+#compassCanvas{width:158px;height:158px;display:block;cursor:pointer;touch-action:none}
 #compassCanvas:active{cursor:grabbing}
-.wind-ctrl{width:100%;margin-top:2px}
-.wind-spacer{height:22px;width:100%}
-.wind-slider-wrap{position:relative;width:100%;height:26px;display:flex;align-items:center;touch-action:none;cursor:pointer;padding:0 6px}
-.wind-track-bg{width:100%;height:6px;background:#0d1117;border:1px solid #30363d;border-radius:4px;overflow:hidden;pointer-events:none}
-.wind-track-fill{height:100%;background:#58a6ff;width:0%;pointer-events:none}
-.wind-thumb{position:absolute;width:18px;height:18px;border-radius:50%;background:#58a6ff;border:2px solid #f0f6fc;top:50%;left:6px;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.6)}
-.deg-btn{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:4px;padding:0 6px;font-size:11px;cursor:pointer;line-height:18px;min-width:22px}
-.deg-btn:active{background:#30363d}
-.map-card{flex:1;min-width:0;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:6px;display:flex;flex-direction:column;justify-content:space-between}
-.map-wrap{position:relative;width:100%;height:152px;touch-action:none}
+
+.wind-pad-wrap{width:100%}
+.wind-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+.wbtn{background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;height:26px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s,border-color .1s,color .1s,transform .06s;touch-action:manipulation}
+.wbtn:hover{background:#1c232d;border-color:#484f58;color:#f0f6fc}
+.wbtn:active{transform:scale(0.94)}
+.wbtn.active{background:#1f6feb;border-color:#58a6ff;color:#ffffff;box-shadow:0 0 8px rgba(56,139,253,0.45)}
+.wbtn.zero-btn{color:#8b949e}
+.wbtn.zero-btn.active{background:#238636;border-color:#3fb950;color:#ffffff;box-shadow:0 0 8px rgba(63,185,80,0.4)}
+.wbtn.span2{grid-column:span 2}
+
+/* Coluna direita: Mapa + Barra de força + Modos + Controles */
+.right-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+.map-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
+.map-wrap{position:relative;width:100%;height:178px;touch-action:none}
 #mapCanvas{width:100%;height:100%;display:block;border-radius:6px;background:#090d13;touch-action:none}
-.pbar-wrap{margin-top:5px;position:relative;height:18px;background:#0d1117;border:1px solid #30363d;border-radius:5px;overflow:hidden}
+.pbar-wrap{margin-top:6px;position:relative;height:20px;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:hidden}
 .pbar-fill{height:100%;background:linear-gradient(90deg,#1f6f3d,#2ea043,#56d364);width:0%;transition:width 0.08s}
-.pbar-ticks{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 6px;font-size:10px;font-weight:600;color:#e6edf3;pointer-events:none;text-shadow:0 1px 2px #000}
-.modes-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
-.mcard{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:5px 7px;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.pbar-ticks{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 7px;font-size:10px;font-weight:700;color:#e6edf3;pointer-events:none;text-shadow:0 1px 2px #000}
+
+.modes-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mcard{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:7px 9px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color .12s,background .12s}
+.mcard:hover{border-color:#30363d}
 .mcard.active{border-color:#388bfd;background:#132036}
-.mcard .mname{font-size:11px;color:#8b949e;font-weight:600}
+.mcard .mname{font-size:11px;color:#8b949e;font-weight:700}
 .mcard.active .mname{color:#58a6ff}
-.mcard .mval{font-size:13px;font-weight:700;color:#f0f6fc}
-.dot{width:7px;height:7px;border-radius:50%;background:#3fb950;display:inline-block;margin-left:4px}
+.mcard .mval{font-size:13px;font-weight:700;color:#f0f6fc;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#3fb950;display:inline-block;margin-left:5px}
 .dot.hit{background:#f85149}
-.foot-row{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:11px;color:#8b949e;gap:6px;flex-wrap:wrap}
+
+.foot-card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:6px 9px;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#8b949e;gap:6px;flex-wrap:wrap}
 .foot-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.wf-auto-lbl{display:inline-flex;align-items:center;gap:4px;background:#21262d;border:1px solid #30363d;border-radius:5px;padding:2px 6px;cursor:pointer;color:#c9d1d9}
+.deg-btn{background:#21262d;border:1px solid #30363d;color:#c9d1d9;border-radius:5px;padding:0 6px;font-size:12px;font-weight:700;cursor:pointer;line-height:20px;min-width:24px}
+.deg-btn:active{background:#30363d}
+.wf-auto-lbl{display:inline-flex;align-items:center;gap:4px;background:#21262d;border:1px solid #30363d;border-radius:6px;padding:3px 7px;cursor:pointer;color:#c9d1d9;font-weight:600}
 .wf-auto-lbl input{accent-color:#3fb950;cursor:pointer;width:13px;height:13px}
 .wf-auto-val{color:#3fb950;font-weight:700;font-size:11px;min-width:24px;text-align:center}
 .wf-manual-box{display:inline-flex;align-items:center;gap:4px;transition:opacity 0.15s}
 .wf-manual-box.disabled{opacity:0.38;pointer-events:none}
+
+@media (max-width: 680px){
+  .modes-row{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width: 540px){
+  .layout-grid{flex-direction:column}
+  .left-col{width:100%;min-width:0;flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .wind-pad-wrap{flex:1;min-width:190px}
+}
 </style>
 </head>
 <body>
@@ -69,58 +92,56 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 </div>
 
 <div id="appPanel">
-  <div class="main-row">
-    <div class="compass-card">
+  <div class="layout-grid">
+    <!-- Coluna Esquerda: Bússola + Botões de Vento 0..26 -->
+    <div class="left-col">
       <div class="compass-wrap">
-        <canvas id="compassCanvas" width="308" height="308"></canvas>
+        <canvas id="compassCanvas" width="316" height="316"></canvas>
       </div>
-      <div class="wind-ctrl">
-        <div class="wind-spacer"></div>
-        <div class="wind-slider-wrap" id="windTrack" title="Clique ou arraste para ajustar o vento">
-          <div class="wind-track-bg">
-            <div class="wind-track-fill" id="windFill"></div>
+      <div class="wind-pad-wrap">
+        <div class="wind-grid" id="windGrid"></div>
+      </div>
+    </div>
+
+    <!-- Coluna Direita: Mapa + Força + Modos + Controles -->
+    <div class="right-col">
+      <div class="map-card">
+        <div class="map-wrap">
+          <canvas id="mapCanvas" width="900" height="280"></canvas>
+        </div>
+        <div class="pbar-wrap">
+          <div class="pbar-fill" id="pbarFill"></div>
+          <div class="pbar-ticks">
+            <span>0</span><span>1.0</span><span>2.0</span><span>3.0</span><span>4.0</span>
           </div>
-          <div class="wind-thumb" id="windThumb"></div>
         </div>
       </div>
-    </div>
 
-    <div class="map-card">
-      <div class="map-wrap">
-        <canvas id="mapCanvas" width="900" height="280"></canvas>
+      <div class="modes-row" id="modesRow">
+        <div class="mcard" data-mode="50" onclick="selectMode('50')"><span class="mname">50°</span><span class="mval" id="val50">--</span></div>
+        <div class="mcard" data-mode="60" onclick="selectMode('60')"><span class="mname">60°</span><span class="mval" id="val60">--</span></div>
+        <div class="mcard active" data-mode="70" onclick="selectMode('70')"><span class="mname">70°</span><span class="mval" id="val70">--</span></div>
+        <div class="mcard" data-mode="FULL" onclick="selectMode('FULL')"><span class="mname">FULL</span><span class="mval" id="valFULL">--</span></div>
       </div>
-      <div class="pbar-wrap">
-        <div class="pbar-fill" id="pbarFill"></div>
-        <div class="pbar-ticks">
-          <span>0</span><span>1.0</span><span>2.0</span><span>3.0</span><span>4.0</span>
+
+      <div class="foot-card">
+        <div id="infoLine">Dist: <b>8.00</b> (→ Dir) · Alt: <b>+0.00</b></div>
+        <div class="foot-btns">
+          <label class="wf-auto-lbl" title="Ligar/Desligar Fator de Vento Automático">
+            <input type="checkbox" id="autoWfCheck" checked onchange="toggleAutoWf(this.checked)">
+            <span>Auto</span>
+            <span class="wf-auto-val" id="autoWfVal">100</span>
+          </label>
+          <div class="wf-manual-box disabled" id="wfManualBox">
+            <span>Fator:</span>
+            <button class="deg-btn" id="wfMinusBtn">-</button>
+            <b id="wfText" style="color:#58a6ff;min-width:26px;text-align:center;display:inline-block">100</b>
+            <button class="deg-btn" id="wfPlusBtn">+</button>
+          </div>
+          <button class="btn-top" onclick="swapPins()">⇄ Inverter</button>
+          <button class="btn-top" onclick="zeroWind()">Vento 0</button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <div class="modes-row" id="modesRow">
-    <div class="mcard" data-mode="50" onclick="selectMode('50')"><span class="mname">50°</span><span class="mval" id="val50">--</span></div>
-    <div class="mcard" data-mode="60" onclick="selectMode('60')"><span class="mname">60°</span><span class="mval" id="val60">--</span></div>
-    <div class="mcard active" data-mode="70" onclick="selectMode('70')"><span class="mname">70°</span><span class="mval" id="val70">--</span></div>
-    <div class="mcard" data-mode="FULL" onclick="selectMode('FULL')"><span class="mname">FULL</span><span class="mval" id="valFULL">--</span></div>
-  </div>
-
-  <div class="foot-row">
-    <div id="infoLine">Dist: <b>8.00</b> (→ Dir) · Alt: <b>+0.00</b></div>
-    <div class="foot-btns">
-      <label class="wf-auto-lbl" title="Ligar/Desligar Fator de Vento Automático">
-        <input type="checkbox" id="autoWfCheck" checked onchange="toggleAutoWf(this.checked)">
-        <span>Auto</span>
-        <span class="wf-auto-val" id="autoWfVal">100</span>
-      </label>
-      <div class="wf-manual-box disabled" id="wfManualBox">
-        <span>Fator Vento:</span>
-        <button class="deg-btn" id="wfMinusBtn">-</button>
-        <b id="wfText" style="color:#58a6ff;min-width:26px;text-align:center;display:inline-block">100</b>
-        <button class="deg-btn" id="wfPlusBtn">+</button>
-      </div>
-      <button class="btn-top" onclick="swapPins()">⇄ Inverter</button>
-      <button class="btn-top" onclick="zeroWind()">Vento 0</button>
     </div>
   </div>
 </div>
@@ -324,15 +345,14 @@ let state = {
   autoWf: true,
   manualWf: 100, // 60 a 150 (passo de 1 em 1)
   draggingMap: null,
-  draggingCompass: false,
-  draggingWind: false
+  draggingCompass: false
 };
 
 function currentMap() {
   return MAPS[state.mapId];
 }
 
-// === FÍSICA CALIBRADA DO GUNBOUND (ADUKA) ===
+// === FÍSICA CALIBRADA DO GUNBOUND (ADUKA) COM EIXOS X / Y SEPARADOS ===
 const G_SIM = 1.0;
 const V_SCALE = 1.2675;
 const W_ACCEL = 0.0090;
@@ -354,78 +374,67 @@ function interpFullTargetPower(d) {
   return TFULL[i].p * (1 - f) + TFULL[i + 1].p * f;
 }
 
-// === FATOR DE VENTO AUTOMÁTICO CONSOLIDADO (ESCALA COMPLETA 60 A 150) ===
-// Validado em 5.184 cenários (144 testes por ângulo de vento em 36 direções da bússola).
-// Variáveis físicas integradas:
-//  1) Alinhamento horizontal (contra vs a favor)
-//  2) Alinhamento vertical (12h cima vs 6h baixo)
-//  3) Acoplamento diagonal dos 4 quadrantes (10h-11h, 1h-2h, 4h-5h, 7h-8h)
-//  4) Curva progressiva de intensidade do vento (0..26)
-//  5) Distância entre você e o alvo (1..14)
-//  6) Ângulo de disparo (50°, 60°, 70°, FULL) e desnível do terreno (dyU)
-function getAutoWindScale(dirSign, dist, angleDeg, dyU) {
-  if (state.windSpeed <= 0) return 1.00;
+// Retorna { wx, wy, eff }:
+// - wx: calibração do eixo horizontal (contra vs a favor, atenuado perto de 12h/6h para transição suave)
+// - wy: calibração do eixo vertical (11h-12h, 12h-1h, 5h-6h, 6h-7h), totalmente simétrica entre Dir/Esq
+// - eff: fator equivalente exibido no badge Auto
+function getAutoWindComponents(dirSign, dist, angleDeg, dyU) {
+  if (state.windSpeed <= 0) return { wx: 1.00, wy: 1.00, eff: 1.00 };
 
   const wRad = state.windDeg * Math.PI / 180;
-  const hAlign = Math.cos(wRad) * dirSign; // +1 = a favor, -1 = contra
-  const vAlign = Math.sin(wRad);           // +1 = 12h (cima), -1 = 6h (baixo)
+  const cosW = Math.cos(wRad);
+  const sinW = Math.sin(wRad);
+  const hAlign = cosW * dirSign; // +1 = a favor, -1 = contra
+  const hAbs = Math.abs(cosW);
 
   const wNorm = Math.min(1.0, state.windSpeed / 26.0);
-  const wCurve = 0.45 * wNorm + 0.55 * Math.pow(wNorm, 1.35);
-  const dNorm = Math.max(-1.0, Math.min(1.0, (dist - 7.0) / 6.0));
+  const wCurve = 0.45 * wNorm + 0.55 * Math.pow(wNorm, 1.30);
+  const dNorm = Math.max(-1.0, Math.min(1.0, (dist - 7.5) / 6.0));
   const aNorm = Math.max(-1.0, Math.min(1.0, (angleDeg - 68.0) / 18.0));
-  const elevNorm = Math.max(-1.0, Math.min(1.0, -dyU / 1.4));
+  const elevNorm = Math.max(-1.0, Math.min(1.0, -dyU / 1.5));
 
-  // Componente horizontal (contra aumenta mais que a favor reduz)
-  const dirH = (hAlign < 0)
-    ? (-hAlign) * (0.14 + 0.16 * wCurve)
-    : -hAlign * (0.10 + 0.12 * wCurve);
+  // Eixo Horizontal (wx)
+  const hBias = (hAlign < 0)
+    ? (-hAlign) * (0.06 + 0.10 * wCurve)
+    : -hAlign * (0.04 + 0.06 * wCurve);
 
-  // Componente vertical (12h aumenta tempo de voo; 6h comprime tempo de voo)
-  const dirV = (vAlign >= 0)
-    ? vAlign * (0.06 + 0.10 * wCurve)
-    : vAlign * (0.08 + 0.10 * wCurve);
+  let wx = 1.00 + hBias + hAbs * (
+    aNorm * (0.03 + 0.04 * wCurve) +
+    dNorm * (0.03 + 0.03 * wCurve) +
+    elevNorm * 0.03
+  );
+  wx = Math.max(0.75, Math.min(1.30, wx));
 
-  // Acoplamento diagonal nos 4 quadrantes da bússola
-  const cAgainst = Math.max(0.0, -hAlign);
-  const cWith    = Math.max(0.0,  hAlign);
-  const cUp      = Math.max(0.0,  vAlign);
-  const cDown    = Math.max(0.0, -vAlign);
-  const diagTerm =
-    + 0.14 * cAgainst * cUp * (0.5 + 0.5 * wCurve)
-    - 0.12 * cWith * cDown * (0.5 + 0.5 * wCurve)
-    + 0.05 * cWith * cUp * wCurve
-    - 0.05 * cAgainst * cDown * wCurve;
+  // Eixo Vertical (wy): independente da direção do tiro (Dir/Esq),
+  // equilibrado para 11h-12h, 12h-1h, 5h-6h e 6h-7h
+  let wy = (sinW >= 0)
+    ? (0.84 + 0.03 * aNorm + 0.02 * wCurve)
+    : (0.88 + 0.03 * aNorm + 0.03 * wCurve + 0.02 * dNorm);
+  wy = Math.max(0.72, Math.min(1.05, wy));
 
-  // Influência do ângulo (50° baixo vs 70°/FULL alto), distância e desnível
-  const angleTerm = aNorm * (0.07 + 0.08 * wCurve);
-  const distTerm  = dNorm * (0.06 + 0.06 * wCurve);
-  const elevTerm  = elevNorm * (0.04 + 0.04 * wCurve);
-
-  const factor = 1.00 + dirH + dirV + diagTerm + angleTerm + distTerm + elevTerm;
-  return Math.max(0.60, Math.min(1.50, factor));
+  const eff = wx * (cosW * cosW) + wy * (sinW * sinW);
+  return { wx, wy, eff };
 }
 
-function getEffectiveWindScale(dirSign, dist, angleDeg, dyU) {
-  if (state.autoWf) return getAutoWindScale(dirSign, dist, angleDeg, dyU);
-  return state.manualWf / 100;
+function getEffectiveWindComponents(dirSign, dist, angleDeg, dyU) {
+  if (state.autoWf) return getAutoWindComponents(dirSign, dist, angleDeg, dyU);
+  const m = state.manualWf / 100;
+  return { wx: m, wy: m * 0.86, eff: m };
 }
 
 function getPowerToVel(power) {
   return power * V_SCALE;
 }
 
-function simulateShot(power, angleDeg, dirSign, dyTarget, windSpd, windDegMath, windScaleOverride) {
+function simulateShot(power, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp) {
   const rad = angleDeg * Math.PI / 180;
   const v0 = getPowerToVel(power);
   const vx = dirSign * v0 * Math.cos(rad);
   const vy = v0 * Math.sin(rad);
 
   const wRad = windDegMath * Math.PI / 180;
-  const wScale = (windScaleOverride !== undefined) ? windScaleOverride : (state.manualWf / 100);
-  const wf = W_ACCEL * wScale;
-  const ax = windSpd * wf * Math.cos(wRad);
-  const ay = windSpd * wf * Math.sin(wRad) - G_SIM;
+  const ax = windSpd * W_ACCEL * wComp.wx * Math.cos(wRad);
+  const ay = windSpd * W_ACCEL * wComp.wy * Math.sin(wRad) - G_SIM;
 
   const A = -0.5 * ay;
   if (A <= 1e-5) return null;
@@ -440,7 +449,7 @@ function simulateShot(power, angleDeg, dirSign, dyTarget, windSpd, windDegMath, 
   return { distHit, tHit, vx, vy, ax, ay };
 }
 
-function solvePowerForAngle(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDegMath, windScaleOverride) {
+function solvePowerForAngle(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDegMath, wComp) {
   const lo = 0.05, hi = 4.35;
   let bestP = null, bestErr = 999;
   const N = 60;
@@ -448,7 +457,7 @@ function solvePowerForAngle(angleDeg, targetDist, dirSign, dyTarget, windSpd, wi
 
   for (let i = 1; i <= N; i++) {
     const p = lo + (hi - lo) * (i / N);
-    const sim = simulateShot(p, angleDeg, dirSign, dyTarget, windSpd, windDegMath, windScaleOverride);
+    const sim = simulateShot(p, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp);
     if (sim) {
       const err = Math.abs(sim.distHit - targetDist);
       if (err < bestErr) { bestErr = err; bestP = p; }
@@ -456,13 +465,13 @@ function solvePowerForAngle(angleDeg, targetDist, dirSign, dyTarget, windSpd, wi
         let a = prevP, b = p, fa = prevSim.distHit - targetDist;
         for (let k = 0; k < 22; k++) {
           const m = 0.5 * (a + b);
-          const sm = simulateShot(m, angleDeg, dirSign, dyTarget, windSpd, windDegMath, windScaleOverride);
+          const sm = simulateShot(m, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp);
           if (!sm) break;
           const fm = sm.distHit - targetDist;
           if (fa * fm <= 0) { b = m; } else { a = m; fa = fm; }
         }
         const pExact = 0.5 * (a + b);
-        const sExact = simulateShot(pExact, angleDeg, dirSign, dyTarget, windSpd, windDegMath, windScaleOverride);
+        const sExact = simulateShot(pExact, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp);
         if (sExact && Math.abs(sExact.distHit - targetDist) < 0.02) {
           return pExact;
         }
@@ -474,8 +483,10 @@ function solvePowerForAngle(angleDeg, targetDist, dirSign, dyTarget, windSpd, wi
   return bestErr < 0.08 ? bestP : null;
 }
 
+const UNIT_W = { wx: 1.0, wy: 1.0, eff: 1.0 };
+
 function getV0TableOffset(mode, dist, baseAngle) {
-  const pSim0 = solvePowerForAngle(baseAngle, dist, 1, 0, 0, 0, 1.0);
+  const pSim0 = solvePowerForAngle(baseAngle, dist, 1, 0, 0, 0, UNIT_W);
   if (!pSim0) return 0;
   let pTab = pSim0;
   if (mode === '50') pTab = interpTable(T50, dist);
@@ -486,23 +497,23 @@ function getV0TableOffset(mode, dist, baseAngle) {
 
 function computeModeResult(mode, dist, dirSign, dyTarget) {
   if (dist < 0.15) {
-    return { angle: 70, power: 0.10, simPower: 0.10, tHit: 0.5, windScale: 1.0, ok: true, hitTerrain: false };
+    return { angle: 70, power: 0.10, simPower: 0.10, tHit: 0.5, wComp: UNIT_W, ok: true, hitTerrain: false };
   }
 
   if (mode === '50' || mode === '60' || mode === '70') {
     const baseAngle = parseInt(mode, 10);
     let usedAngle = baseAngle;
-    let wScale = getEffectiveWindScale(dirSign, dist, baseAngle, dyTarget);
+    let wComp = getEffectiveWindComponents(dirSign, dist, baseAngle, dyTarget);
     let offset = getV0TableOffset(mode, dist, baseAngle);
-    let p = solvePowerForAngle(baseAngle, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+    let p = solvePowerForAngle(baseAngle, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wComp);
 
     if (p === null || p + offset > 4.00) {
       for (let a = baseAngle - 1; a >= 25; a--) {
-        const wsa = getEffectiveWindScale(dirSign, dist, a, dyTarget);
-        const pa = solvePowerForAngle(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wsa);
+        const wca = getEffectiveWindComponents(dirSign, dist, a, dyTarget);
+        const pa = solvePowerForAngle(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wca);
         if (pa !== null && pa <= 3.98) {
           usedAngle = a;
-          wScale = wsa;
+          wComp = wca;
           p = pa;
           offset = 0;
           break;
@@ -510,28 +521,28 @@ function computeModeResult(mode, dist, dirSign, dyTarget) {
       }
     }
     if (p === null) {
-      return { angle: usedAngle, power: 4.00, simPower: 4.00, tHit: 4, windScale: wScale, ok: false, hitTerrain: false };
+      return { angle: usedAngle, power: 4.00, simPower: 4.00, tHit: 4, wComp, ok: false, hitTerrain: false };
     }
     const finalP = Math.max(0.05, Math.min(4.00, p + offset));
     const simP = Math.max(0.05, finalP - offset);
-    const simInfo = simulateShot(simP, usedAngle, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+    const simInfo = simulateShot(simP, usedAngle, dirSign, dyTarget, state.windSpeed, state.windDeg, wComp);
     const tHit = simInfo ? simInfo.tHit : 4.0;
-    const hit = checkTrajectoryCollision(simP, usedAngle, dirSign, tHit, wScale);
-    return { angle: usedAngle, power: finalP, simPower: simP, tHit, windScale: wScale, ok: true, hitTerrain: hit };
+    const hit = checkTrajectoryCollision(simP, usedAngle, dirSign, tHit, wComp);
+    return { angle: usedAngle, power: finalP, simPower: simP, tHit, wComp, ok: true, hitTerrain: hit };
   } else {
     const dIdx = Math.max(1, Math.min(14, Math.round(dist)));
     const targetFullP = interpFullTargetPower(dist);
-    const refSim0 = solvePowerForAngle(TFULL[dIdx].a, dIdx, 1, 0, 0, 0, 1.0) || TFULL[dIdx].p;
+    const refSim0 = solvePowerForAngle(TFULL[dIdx].a, dIdx, 1, 0, 0, 0, UNIT_W) || TFULL[dIdx].p;
     const fullOffset = TFULL[dIdx].p - refSim0;
 
     let bestA = TFULL[dIdx].a;
     let bestP = targetFullP;
-    let bestWs = getEffectiveWindScale(dirSign, dist, bestA, dyTarget);
+    let bestWc = getEffectiveWindComponents(dirSign, dist, bestA, dyTarget);
     let minDiff = 999;
 
     for (let a = 89; a >= 25; a--) {
-      const wsa = getEffectiveWindScale(dirSign, dist, a, dyTarget);
-      const pa = solvePowerForAngle(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wsa);
+      const wca = getEffectiveWindComponents(dirSign, dist, a, dyTarget);
+      const pa = solvePowerForAngle(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wca);
       if (pa !== null) {
         const pAdj = pa + fullOffset;
         if (pAdj >= 0.40 && pAdj <= 4.00) {
@@ -540,16 +551,16 @@ function computeModeResult(mode, dist, dirSign, dyTarget) {
             minDiff = diff;
             bestA = a;
             bestP = pAdj;
-            bestWs = wsa;
+            bestWc = wca;
           }
         }
       }
     }
     const simP = Math.max(0.05, bestP - fullOffset);
-    const simInfo = simulateShot(simP, bestA, dirSign, dyTarget, state.windSpeed, state.windDeg, bestWs);
+    const simInfo = simulateShot(simP, bestA, dirSign, dyTarget, state.windSpeed, state.windDeg, bestWc);
     const tHit = simInfo ? simInfo.tHit : 6.0;
-    const hit = checkTrajectoryCollision(simP, bestA, dirSign, tHit, bestWs);
-    return { angle: bestA, power: bestP, simPower: simP, tHit, windScale: bestWs, ok: true, hitTerrain: hit };
+    const hit = checkTrajectoryCollision(simP, bestA, dirSign, tHit, bestWc);
+    return { angle: bestA, power: bestP, simPower: simP, tHit, wComp: bestWc, ok: true, hitTerrain: hit };
   }
 }
 
@@ -594,16 +605,15 @@ function getSurfaceH(u) {
   return h;
 }
 
-function checkTrajectoryCollision(simPower, angleDeg, dirSign, tHit, wScale) {
+function checkTrajectoryCollision(simPower, angleDeg, dirSign, tHit, wComp) {
   const map = currentMap();
   const rad = angleDeg * Math.PI / 180;
   const v0 = getPowerToVel(simPower);
   const vx = dirSign * v0 * Math.cos(rad);
   const vy = v0 * Math.sin(rad);
   const wRad = state.windDeg * Math.PI / 180;
-  const wf = W_ACCEL * wScale;
-  const ax = state.windSpeed * wf * Math.cos(wRad);
-  const ay = state.windSpeed * wf * Math.sin(wRad) - G_SIM;
+  const ax = state.windSpeed * W_ACCEL * wComp.wx * Math.cos(wRad);
+  const ay = state.windSpeed * W_ACCEL * wComp.wy * Math.sin(wRad) - G_SIM;
 
   const uStart = state.youU;
   const yStart = getSurfaceH(uStart) * map.hToU + 0.12;
@@ -621,15 +631,41 @@ function checkTrajectoryCollision(simPower, angleDeg, dirSign, tHit, wScale) {
   return false;
 }
 
-// === BÚSSOLA 360° FLUIDA (CLIQUE DIRETO + ARRASTE 1:1) ===
+// === TECLADO DE BOTÕES DE VENTO (0 A 26) ===
+function buildWindGrid() {
+  const grid = document.getElementById('windGrid');
+  grid.innerHTML = '';
+  for (let w = 0; w <= 26; w++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'wbtn' + (w === 0 ? ' zero-btn' : '') + (w >= 24 ? ' span2' : '');
+    btn.dataset.wind = String(w);
+    btn.textContent = String(w);
+    btn.addEventListener('click', () => setWindSpeed(w));
+    grid.appendChild(btn);
+  }
+}
+
+function setWindSpeed(w) {
+  state.windSpeed = Math.max(0, Math.min(26, w));
+  updateAll();
+}
+
+function updateWindGridUI() {
+  document.querySelectorAll('#windGrid .wbtn').forEach((btn) => {
+    btn.classList.toggle('active', parseInt(btn.dataset.wind, 10) === state.windSpeed);
+  });
+}
+
+// === BÚSSOLA 360° FLUIDA ===
 const cCanvas = document.getElementById('compassCanvas');
 const cCtx = cCanvas.getContext('2d');
 
 function drawCompass() {
   const w = cCanvas.width, h = cCanvas.height;
   const cx = w / 2, cy = h / 2;
-  const R = 104;
-  const centerR = 27;
+  const R = 106;
+  const centerR = 28;
   cCtx.clearRect(0, 0, w, h);
 
   cCtx.beginPath();
@@ -657,7 +693,7 @@ function drawCompass() {
   for (let hr = 1; hr <= 12; hr++) {
     const degMath = ((90 - hr * 30) % 360 + 360) % 360;
     const rad = -degMath * Math.PI / 180;
-    const rl = R + 25;
+    const rl = R + 26;
     const diff = Math.abs((((state.windDeg - degMath) % 360) + 540) % 360 - 180);
     cCtx.fillStyle = diff <= 6 ? '#58a6ff' : '#8b949e';
     cCtx.fillText(hr + 'h', cx + rl * Math.cos(rad), cy + rl * Math.sin(rad));
@@ -715,48 +751,12 @@ cCanvas.addEventListener('pointerdown', (e) => {
   cCanvas.setPointerCapture(e.pointerId);
   setCompassFromPointer(e);
 });
-
 cCanvas.addEventListener('pointermove', (e) => {
   if (!state.draggingCompass) return;
   setCompassFromPointer(e);
 });
-
 cCanvas.addEventListener('pointerup', () => { state.draggingCompass = false; });
 cCanvas.addEventListener('pointercancel', () => { state.draggingCompass = false; });
-
-// === BARRA DE VENTO FLUIDA (CLIQUE DIRETO + ARRASTE 1:1) ===
-const windTrack = document.getElementById('windTrack');
-
-function setWindFromPointer(e) {
-  const rect = windTrack.getBoundingClientRect();
-  const usableW = Math.max(1, rect.width - 12);
-  const ratio = Math.max(0, Math.min(1, (e.clientX - (rect.left + 6)) / usableW));
-  const nextVal = Math.round(ratio * 26);
-  if (nextVal !== state.windSpeed) {
-    state.windSpeed = nextVal;
-    updateAll();
-  }
-}
-
-windTrack.addEventListener('pointerdown', (e) => {
-  state.draggingWind = true;
-  windTrack.setPointerCapture(e.pointerId);
-  setWindFromPointer(e);
-});
-
-windTrack.addEventListener('pointermove', (e) => {
-  if (!state.draggingWind) return;
-  setWindFromPointer(e);
-});
-
-windTrack.addEventListener('pointerup', () => { state.draggingWind = false; });
-windTrack.addEventListener('pointercancel', () => { state.draggingWind = false; });
-
-function updateWindBarUI() {
-  const pct = (state.windSpeed / 26) * 100;
-  document.getElementById('windFill').style.width = pct + '%';
-  document.getElementById('windThumb').style.left = `calc(6px + (100% - 12px) * ${state.windSpeed / 26})`;
-}
 
 // === RENDERIZAÇÃO DO MAPA ATIVO E PARÁBOLA ===
 const mCanvas = document.getElementById('mapCanvas');
@@ -785,7 +785,6 @@ function drawMap(activeRes) {
 
   if (map.drawUnder) map.drawUnder(mCtx, uToX, hToY, map);
 
-  // Corpo principal do terreno
   mCtx.beginPath();
   map.topPoly.forEach(([u, hv], idx) => {
     if (idx === 0) mCtx.moveTo(uToX(u), hToY(hv));
@@ -803,7 +802,6 @@ function drawMap(activeRes) {
 
   if (map.drawOverlay) map.drawOverlay(mCtx, uToX, hToY, map);
 
-  // Morro trapezoidal opcional (centro do Meta Mine A)
   if (map.trapezoid) {
     const tr = map.trapezoid;
     mCtx.beginPath();
@@ -819,7 +817,6 @@ function drawMap(activeRes) {
     mCtx.stroke();
   }
 
-  // Domos/saliências/torres opcionais
   for (const d of map.domes) {
     mCtx.beginPath();
     const steps = 16;
@@ -840,7 +837,6 @@ function drawMap(activeRes) {
     mCtx.stroke();
   }
 
-  // Linhas divisórias verticais dos blocos
   mCtx.strokeStyle = map.gridColor;
   mCtx.lineWidth = 1.4;
   for (let k = 1; k < map.widthU; k++) {
@@ -855,7 +851,6 @@ function drawMap(activeRes) {
     mCtx.stroke();
   }
 
-  // Rótulos 1..widthU
   mCtx.font = '700 17px system-ui, sans-serif';
   mCtx.textAlign = 'center';
   for (let b = 1; b <= map.widthU; b++) {
@@ -865,18 +860,16 @@ function drawMap(activeRes) {
     mCtx.fillText(String(b), uToX(uMid), hToY(hRef) - 18);
   }
 
-  // Trajetória parabólica completa usando o fator exato do modo selecionado
   if (activeRes && activeRes.simPower && activeRes.tHit) {
     const dirSign = state.targetU >= state.youU ? 1 : -1;
-    const wScale = activeRes.windScale;
+    const wComp = activeRes.wComp;
     const rad = activeRes.angle * Math.PI / 180;
     const v0 = getPowerToVel(activeRes.simPower);
     const vx = dirSign * v0 * Math.cos(rad);
     const vy = v0 * Math.sin(rad);
     const wRad = state.windDeg * Math.PI / 180;
-    const wf = W_ACCEL * wScale;
-    const ax = state.windSpeed * wf * Math.cos(wRad);
-    const ay = state.windSpeed * wf * Math.sin(wRad) - G_SIM;
+    const ax = state.windSpeed * W_ACCEL * wComp.wx * Math.cos(wRad);
+    const ay = state.windSpeed * W_ACCEL * wComp.wy * Math.sin(wRad) - G_SIM;
 
     const u0 = state.youU;
     const h0 = getSurfaceH(u0);
@@ -953,7 +946,7 @@ mCanvas.addEventListener('pointermove', (e) => {
 mCanvas.addEventListener('pointerup', () => { state.draggingMap = null; });
 mCanvas.addEventListener('pointercancel', () => { state.draggingMap = null; });
 
-// === BOTÕES DE FATOR DE VENTO MANUAL (60 A 150, DE 1 EM 1, COM SEGURAR PRESSIONADO) ===
+// === BOTÕES DE FATOR DE VENTO MANUAL (60 A 150, DE 1 EM 1) ===
 function adjWf(d) {
   if (state.autoWf) return;
   state.manualWf = Math.max(60, Math.min(150, state.manualWf + d));
@@ -996,7 +989,7 @@ function toggleAutoWf(checked) {
 // === ATUALIZAÇÃO GERAL ===
 function updateAll() {
   drawCompass();
-  updateWindBarUI();
+  updateWindGridUI();
 
   const dist = Math.abs(state.targetU - state.youU);
   const dirSign = state.targetU >= state.youU ? 1 : -1;
@@ -1013,8 +1006,7 @@ function updateAll() {
 
   const cur = results[state.mode];
 
-  // Exibe o fator automático real calculado para o modo/ângulo selecionado (escala 60..150)
-  const autoPct = Math.round(cur.windScale * 100);
+  const autoPct = Math.round(cur.wComp.eff * 100);
   const autoValEl = document.getElementById('autoWfVal');
   autoValEl.textContent = state.autoWf ? autoPct : 'OFF';
   autoValEl.style.color = state.autoWf ? '#3fb950' : '#8b949e';
@@ -1069,6 +1061,7 @@ function toggleFull() {
   }
 }
 
+buildWindGrid();
 updateAll();
 </script>
 </body>
