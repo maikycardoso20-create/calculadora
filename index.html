@@ -20,14 +20,21 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .btn-top:hover{border-color:#484f58;background:#292f38}
 .btn-top:active{background:#30363d}
 
-#appPanel{padding:8px;max-width:920px;margin:0 auto}
+#appPanel{padding:8px;max-width:940px;margin:0 auto}
 .layout-grid{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
 
-/* Coluna esquerda: Bússola + Teclado numérico de vento (0 a 26) */
-.left-col{width:208px;min-width:208px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
-.compass-wrap{position:relative;width:158px;height:158px;touch-action:none}
-#compassCanvas{width:158px;height:158px;display:block;cursor:pointer;touch-action:none}
+/* Coluna esquerda: Bússola à esquerda + Quadrado de Hora à direita + Teclado de Vento */
+.left-col{width:232px;min-width:232px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.compass-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.compass-wrap{position:relative;width:152px;height:152px;touch-action:none;flex-shrink:0}
+#compassCanvas{width:152px;height:152px;display:block;cursor:pointer;touch-action:none}
 #compassCanvas:active{cursor:grabbing}
+
+/* Quadrado indicador da hora (.1 a .4) ao lado direito da bússola */
+.clock-box{flex:1;min-width:56px;height:66px;background:#0d1117;border:1px solid #30363d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-shadow:inset 0 1px 4px rgba(0,0,0,0.45)}
+.clock-box-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
+.clock-box-val{font-size:15px;font-weight:800;color:#f0f6fc;line-height:1.1;white-space:nowrap}
+.clock-box-val .sub{color:#58a6ff;font-size:13px;font-weight:800}
 
 .wind-pad-wrap{width:100%}
 .wind-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
@@ -68,13 +75,12 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .wf-manual-box{display:inline-flex;align-items:center;gap:4px;transition:opacity 0.15s}
 .wf-manual-box.disabled{opacity:0.38;pointer-events:none}
 
-@media (max-width: 680px){
+@media (max-width: 720px){
   .modes-row{grid-template-columns:repeat(2,1fr)}
 }
-@media (max-width: 540px){
+@media (max-width: 560px){
   .layout-grid{flex-direction:column}
-  .left-col{width:100%;min-width:0;flex-direction:row;flex-wrap:wrap;justify-content:center}
-  .wind-pad-wrap{flex:1;min-width:190px}
+  .left-col{width:100%;min-width:0}
 }
 </style>
 </head>
@@ -93,10 +99,16 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 
 <div id="appPanel">
   <div class="layout-grid">
-    <!-- Coluna Esquerda: Bússola + Botões de Vento 0..26 -->
+    <!-- Coluna Esquerda: Bússola à esquerda + Quadrado da Hora (.1 a .4) à direita + Botões de Vento -->
     <div class="left-col">
-      <div class="compass-wrap">
-        <canvas id="compassCanvas" width="316" height="316"></canvas>
+      <div class="compass-row">
+        <div class="compass-wrap">
+          <canvas id="compassCanvas" width="304" height="304"></canvas>
+        </div>
+        <div class="clock-box" title="Posição exata na bússola (.1 a .4 entre horas)">
+          <span class="clock-box-lbl">Hora</span>
+          <div class="clock-box-val" id="clockBoxVal">3h</div>
+        </div>
       </div>
       <div class="wind-pad-wrap">
         <div class="wind-grid" id="windGrid"></div>
@@ -352,10 +364,12 @@ function currentMap() {
   return MAPS[state.mapId];
 }
 
-// === FÍSICA CALIBRADA DO GUNBOUND (ADUKA) COM EIXOS X / Y SEPARADOS ===
+// === FÍSICA RECALIBRADA DO GUNBOUND (ADUKA) ===
+// W_ACCEL = 0.0078 calibrado com as tabelas reais do Aduka (70° e FULL 80°)
+// e eixo vertical wy = 0.74 (11h-12h, 12h-1h, 5h-6h, 6h-7h) simétrico para qualquer direção de tiro.
 const G_SIM = 1.0;
 const V_SCALE = 1.2675;
-const W_ACCEL = 0.0090;
+const W_ACCEL = 0.0078;
 
 function interpTable(arr, d) {
   if (d <= 0) return 0;
@@ -374,10 +388,6 @@ function interpFullTargetPower(d) {
   return TFULL[i].p * (1 - f) + TFULL[i + 1].p * f;
 }
 
-// Retorna { wx, wy, eff }:
-// - wx: calibração do eixo horizontal (contra vs a favor, atenuado perto de 12h/6h para transição suave)
-// - wy: calibração do eixo vertical (11h-12h, 12h-1h, 5h-6h, 6h-7h), totalmente simétrica entre Dir/Esq
-// - eff: fator equivalente exibido no badge Auto
 function getAutoWindComponents(dirSign, dist, angleDeg, dyU) {
   if (state.windSpeed <= 0) return { wx: 1.00, wy: 1.00, eff: 1.00 };
 
@@ -393,24 +403,24 @@ function getAutoWindComponents(dirSign, dist, angleDeg, dyU) {
   const aNorm = Math.max(-1.0, Math.min(1.0, (angleDeg - 68.0) / 18.0));
   const elevNorm = Math.max(-1.0, Math.min(1.0, -dyU / 1.5));
 
-  // Eixo Horizontal (wx)
+  // Eixo Horizontal (wx): resposta realista em 3h/9h e diagonais, sem saltos em 11h-1h / 5h-7h
   const hBias = (hAlign < 0)
-    ? (-hAlign) * (0.06 + 0.10 * wCurve)
-    : -hAlign * (0.04 + 0.06 * wCurve);
+    ? (-hAlign) * (0.04 + 0.08 * wCurve)
+    : -hAlign * (0.03 + 0.05 * wCurve);
 
   let wx = 1.00 + hBias + hAbs * (
-    aNorm * (0.03 + 0.04 * wCurve) +
-    dNorm * (0.03 + 0.03 * wCurve) +
-    elevNorm * 0.03
+    aNorm * (0.02 + 0.03 * wCurve) +
+    dNorm * (0.02 + 0.03 * wCurve) +
+    elevNorm * 0.02
   );
-  wx = Math.max(0.75, Math.min(1.30, wx));
+  wx = Math.max(0.78, Math.min(1.24, wx));
 
-  // Eixo Vertical (wy): independente da direção do tiro (Dir/Esq),
-  // equilibrado para 11h-12h, 12h-1h, 5h-6h e 6h-7h
+  // Eixo Vertical (wy): calibrado especificamente para 11h-12h, 12h-1h, 5h-6h e 6h-7h
+  // Totalmente simétrico entre atirar para a direita ou para a esquerda
   let wy = (sinW >= 0)
-    ? (0.84 + 0.03 * aNorm + 0.02 * wCurve)
-    : (0.88 + 0.03 * aNorm + 0.03 * wCurve + 0.02 * dNorm);
-  wy = Math.max(0.72, Math.min(1.05, wy));
+    ? (0.73 + 0.02 * aNorm + 0.02 * wCurve)
+    : (0.76 + 0.02 * aNorm + 0.02 * wCurve + 0.015 * dNorm);
+  wy = Math.max(0.66, Math.min(0.88, wy));
 
   const eff = wx * (cosW * cosW) + wy * (sinW * sinW);
   return { wx, wy, eff };
@@ -419,7 +429,7 @@ function getAutoWindComponents(dirSign, dist, angleDeg, dyU) {
 function getEffectiveWindComponents(dirSign, dist, angleDeg, dyU) {
   if (state.autoWf) return getAutoWindComponents(dirSign, dist, angleDeg, dyU);
   const m = state.manualWf / 100;
-  return { wx: m, wy: m * 0.86, eff: m };
+  return { wx: m, wy: m * 0.74, eff: m };
 }
 
 function getPowerToVel(power) {
@@ -657,52 +667,91 @@ function updateWindGridUI() {
   });
 }
 
-// === BÚSSOLA 360° FLUIDA ===
+// === BÚSSOLA 360° COM 60 TRAÇOS (.1 A .4 ENTRE CADA HORA) E CAIXA INDICADORA ===
 const cCanvas = document.getElementById('compassCanvas');
 const cCtx = cCanvas.getContext('2d');
+
+// Converte windDeg (0=3h, 90=12h, 180=9h, 270=6h) em { hour: 1..12, sub: 0..4, step: 0..59 }
+function getClockSubdivision(degMath) {
+  const clockDeg = ((90 - degMath) % 360 + 360) % 360;
+  const step = Math.round(clockDeg / 6) % 60; // 60 divisões (5 por hora -> .0, .1, .2, .3, .4)
+  let hour = Math.floor(step / 5);
+  if (hour === 0) hour = 12;
+  const sub = step % 5;
+  return { hour, sub, step };
+}
+
+function updateClockBox() {
+  const { hour, sub } = getClockSubdivision(state.windDeg);
+  const el = document.getElementById('clockBoxVal');
+  if (sub === 0) {
+    el.innerHTML = `${hour}h`;
+  } else {
+    el.innerHTML = `${hour}h <span class="sub">.${sub}</span>`;
+  }
+}
 
 function drawCompass() {
   const w = cCanvas.width, h = cCanvas.height;
   const cx = w / 2, cy = h / 2;
-  const R = 106;
-  const centerR = 28;
+  const R = 104;
+  const centerR = 27;
   cCtx.clearRect(0, 0, w, h);
 
+  const activeInfo = getClockSubdivision(state.windDeg);
+
+  // Anel externo nítido estilo relógio
   cCtx.beginPath();
   cCtx.arc(cx, cy, R, 0, Math.PI * 2);
-  cCtx.strokeStyle = '#262e3a';
-  cCtx.lineWidth = 2;
+  cCtx.strokeStyle = '#3b4452';
+  cCtx.lineWidth = 3;
   cCtx.stroke();
 
-  for (let d = 0; d < 360; d += 10) {
-    const rad = -d * Math.PI / 180;
-    const isHour = (d % 30 === 0);
-    const r0 = isHour ? R - 8 : R - 4;
-    const r1 = R + (isHour ? 3 : 0);
+  // 60 marcações (a cada 6°): 12 horas principais + 4 traços bem visíveis (.1 a .4) entre cada hora
+  for (let s = 0; s < 60; s++) {
+    const clockDeg = s * 6;
+    const degMath = ((90 - clockDeg) % 360 + 360) % 360;
+    const rad = -degMath * Math.PI / 180;
+    const isHour = (s % 5 === 0);
+    const isActive = (s === activeInfo.step);
+
+    const r0 = isHour ? R - 13 : R - 8;
+    const r1 = R - 1;
+
     cCtx.beginPath();
     cCtx.moveTo(cx + r0 * Math.cos(rad), cy + r0 * Math.sin(rad));
     cCtx.lineTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
-    cCtx.strokeStyle = isHour ? '#6e7681' : '#30363d';
-    cCtx.lineWidth = isHour ? 2.2 : 1.2;
+    if (isActive) {
+      cCtx.strokeStyle = '#58a6ff';
+      cCtx.lineWidth = isHour ? 4 : 3.2;
+    } else if (isHour) {
+      cCtx.strokeStyle = '#c9d1d9';
+      cCtx.lineWidth = 2.8;
+    } else {
+      cCtx.strokeStyle = '#8b949e';
+      cCtx.lineWidth = 1.9;
+    }
     cCtx.stroke();
   }
 
-  cCtx.font = '600 20px system-ui, sans-serif';
+  // Rótulos 1h..12h
+  cCtx.font = '700 19px system-ui, sans-serif';
   cCtx.textAlign = 'center';
   cCtx.textBaseline = 'middle';
   for (let hr = 1; hr <= 12; hr++) {
     const degMath = ((90 - hr * 30) % 360 + 360) % 360;
     const rad = -degMath * Math.PI / 180;
-    const rl = R + 26;
-    const diff = Math.abs((((state.windDeg - degMath) % 360) + 540) % 360 - 180);
-    cCtx.fillStyle = diff <= 6 ? '#58a6ff' : '#8b949e';
+    const rl = R + 24;
+    const isCurrentHour = (hr === activeInfo.hour);
+    cCtx.fillStyle = isCurrentHour ? '#58a6ff' : '#9aa4b2';
     cCtx.fillText(hr + 'h', cx + rl * Math.cos(rad), cy + rl * Math.sin(rad));
   }
 
+  // Ponteiro fino livre de 360°
   const pRad = -state.windDeg * Math.PI / 180;
   const startX = cx + centerR * Math.cos(pRad);
   const startY = cy + centerR * Math.sin(pRad);
-  const tipR = R - 10;
+  const tipR = R - 14;
   const tx = cx + tipR * Math.cos(pRad);
   const ty = cy + tipR * Math.sin(pRad);
 
@@ -710,10 +759,11 @@ function drawCompass() {
   cCtx.moveTo(startX, startY);
   cCtx.lineTo(tx, ty);
   cCtx.strokeStyle = '#6cb6ff';
-  cCtx.lineWidth = 4.5;
+  cCtx.lineWidth = 4.2;
   cCtx.lineCap = 'round';
   cCtx.stroke();
 
+  // Bolinha na borda do anel
   const dotX = cx + R * Math.cos(pRad);
   const dotY = cy + R * Math.sin(pRad);
   cCtx.beginPath();
@@ -721,6 +771,7 @@ function drawCompass() {
   cCtx.fillStyle = '#58a6ff';
   cCtx.fill();
 
+  // Miolo central com o valor do vento
   cCtx.beginPath();
   cCtx.arc(cx, cy, centerR, 0, Math.PI * 2);
   cCtx.fillStyle = '#0d1117';
@@ -729,7 +780,7 @@ function drawCompass() {
   cCtx.strokeStyle = state.windSpeed > 0 ? '#58a6ff' : '#6e7681';
   cCtx.stroke();
 
-  cCtx.font = '700 28px system-ui, sans-serif';
+  cCtx.font = '700 27px system-ui, sans-serif';
   cCtx.fillStyle = state.windSpeed > 0 ? '#58a6ff' : '#e6edf3';
   cCtx.textAlign = 'center';
   cCtx.textBaseline = 'middle';
@@ -989,6 +1040,7 @@ function toggleAutoWf(checked) {
 // === ATUALIZAÇÃO GERAL ===
 function updateAll() {
   drawCompass();
+  updateClockBox();
   updateWindGridUI();
 
   const dist = Math.abs(state.targetU - state.youU);
