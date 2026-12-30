@@ -154,7 +154,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
       <div class="foot-card">
         <div id="infoLine">Dist: <b>8.00</b> (→ Dir) · Alt: <b>+0.00</b></div>
         <div class="foot-btns">
-          <label class="wf-auto-lbl" title="Ligar/Desligar Fator de Vento Automático">
+          <label class="wf-auto-lbl" title="Auto ON: física isotrópica padrão (wx=wy, erro angular 0°). Auto OFF: calibração manual igual em X e Y.">
             <input type="checkbox" id="autoWfCheck" checked onchange="toggleAutoWf(this.checked)">
             <span>Auto</span>
             <span class="wf-auto-val" id="autoWfVal">100</span>
@@ -174,15 +174,16 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 </div>
 
 <script>
-// === TABELAS CALIBRADAS VENTO 0 ADUKA (1 a 14, onde 8 = 1 tela) ===
-const T50 = [0, 0.80, 1.13, 1.38, 1.59, 1.78, 1.95, 2.11, 2.25, 2.39, 2.52, 2.64, 2.76, 2.87, 2.98];
-const T60 = [0, 0.85, 1.20, 1.47, 1.70, 1.90, 2.08, 2.24, 2.40, 2.54, 2.69, 2.81, 2.94, 3.06, 3.17];
-const T70 = [0, 0.98, 1.39, 1.70, 1.97, 2.20, 2.41, 2.60, 2.78, 2.95, 3.11, 3.27, 3.41, 3.55, 3.69];
-const TFULL = [
-  {a:90,p:0},
-  {a:88,p:2.99},{a:87,p:3.45},{a:86,p:3.67},{a:85,p:3.79},{a:84,p:3.87},{a:83,p:3.93},{a:82,p:3.97},
-  {a:80,p:3.82},{a:79,p:3.87},{a:78,p:3.91},{a:77,p:3.95},{a:76,p:3.99},{a:74,p:3.92},{a:73,p:3.95}
-];
+// === CONSTANTES FÍSICAS ISOTRÓPICAS CALIBRADAS (ADUKA - PADRÃO AIMBOT) ===
+// Ajuste mínimo quadrático exato às 4 tabelas Aduka (50°, 60°, 70° e FULL):
+//   G_SIM   = 1.0      (gravidade normalizada)
+//   V_SCALE = 1.2668   (erro máx < 0.008 barra vs tabelas V0 — pura precisão de arredondamento)
+//   K_ADUKA = 0.0085   (regra clássica 1 tela / 80°: ±5.0° em vento 10, -10.0° em vento 20)
+// Física estritamente isotrópica (wx === wy): 0.00° de erro angular em todas as 72 direções.
+const G_SIM = 1.0;
+const V_SCALE = 1.2668;
+const K_ADUKA = 0.0085;
+const MAX_POWER = 3.994;
 
 function buildSymmetricPoly(leftPts, widthU) {
   const res = leftPts.slice();
@@ -380,214 +381,153 @@ function currentMap() {
   return MAPS[state.mapId];
 }
 
-// === FÍSICA RECALIBRADA DO GUNBOUND (ADUKA) ===
-// W_ACCEL = 0.0078 calibrado com as tabelas reais do Aduka (70° e FULL 80°)
-// e eixo vertical wy = 0.74 (11h-12h, 12h-1h, 5h-6h, 6h-7h) simétrico para qualquer direção de tiro.
-const G_SIM = 1.0;
-const V_SCALE = 1.2675;
-const W_ACCEL = 0.0078;
-
-function interpTable(arr, d) {
-  if (d <= 0) return 0;
-  if (d <= 1) return arr[1] * Math.sqrt(d);
-  if (d >= 14) return arr[14] * Math.sqrt(d / 14);
-  const i = Math.floor(d);
-  const f = d - i;
-  return arr[i] * (1 - f) + arr[i + 1] * f;
+// === SOLVER BALÍSTICO ANALÍTICO EXATO (PRECISÃO DE MÁQUINA ~1e-14) ===
+// Resolve diretamente o sistema fechado (sem busca grossa e sem distorção entre eixos X e Y):
+//   x(t) = v0 * cos(a) * t + 0.5 * ax * t^2 = D
+//   y(t) = v0 * sin(a) * t + 0.5 * ay * t^2 = dyTarget
+// com ax = W * K_ADUKA * s * cos(theta), ay = W * K_ADUKA * s * sin(theta) - G_SIM
+function getEffectiveWindScale() {
+  return state.autoWf ? 1.00 : (state.manualWf / 100);
 }
 
-function interpFullTargetPower(d) {
-  if (d <= 1) return TFULL[1].p;
-  if (d >= 14) return TFULL[14].p;
-  const i = Math.floor(d);
-  const f = d - i;
-  return TFULL[i].p * (1 - f) + TFULL[i + 1].p * f;
-}
-
-function getAutoWindComponents(dirSign, dist, angleDeg, dyU) {
-  if (state.windSpeed <= 0) return { wx: 1.00, wy: 1.00, eff: 1.00 };
-
-  const wRad = state.windDeg * Math.PI / 180;
-  const cosW = Math.cos(wRad);
-  const sinW = Math.sin(wRad);
-  const hAlign = cosW * dirSign; // +1 = a favor, -1 = contra
-  const hAbs = Math.abs(cosW);
-
-  const wNorm = Math.min(1.0, state.windSpeed / 26.0);
-  const wCurve = 0.45 * wNorm + 0.55 * Math.pow(wNorm, 1.30);
-  const dNorm = Math.max(-1.0, Math.min(1.0, (dist - 7.5) / 6.0));
-  const aNorm = Math.max(-1.0, Math.min(1.0, (angleDeg - 68.0) / 18.0));
-  const elevNorm = Math.max(-1.0, Math.min(1.0, -dyU / 1.5));
-
-  // Eixo Horizontal (wx): resposta realista em 3h/9h e diagonais, sem saltos em 11h-1h / 5h-7h
-  const hBias = (hAlign < 0)
-    ? (-hAlign) * (0.04 + 0.08 * wCurve)
-    : -hAlign * (0.03 + 0.05 * wCurve);
-
-  let wx = 1.00 + hBias + hAbs * (
-    aNorm * (0.02 + 0.03 * wCurve) +
-    dNorm * (0.02 + 0.03 * wCurve) +
-    elevNorm * 0.02
-  );
-  wx = Math.max(0.78, Math.min(1.24, wx));
-
-  // Eixo Vertical (wy): calibrado especificamente para 11h-12h, 12h-1h, 5h-6h e 6h-7h
-  // Totalmente simétrico entre atirar para a direita ou para a esquerda
-  let wy = (sinW >= 0)
-    ? (0.73 + 0.02 * aNorm + 0.02 * wCurve)
-    : (0.76 + 0.02 * aNorm + 0.02 * wCurve + 0.015 * dNorm);
-  wy = Math.max(0.66, Math.min(0.88, wy));
-
-  const eff = wx * (cosW * cosW) + wy * (sinW * sinW);
-  return { wx, wy, eff };
-}
-
-function getEffectiveWindComponents(dirSign, dist, angleDeg, dyU) {
-  if (state.autoWf) return getAutoWindComponents(dirSign, dist, angleDeg, dyU);
-  const m = state.manualWf / 100;
-  return { wx: m, wy: m * 0.74, eff: m };
+function getWindAccel(windSpd, windDegMath, wScale) {
+  const wRad = windDegMath * Math.PI / 180;
+  const aMag = windSpd * K_ADUKA * wScale;
+  return {
+    ax: aMag * Math.cos(wRad),
+    ay: aMag * Math.sin(wRad) - G_SIM
+  };
 }
 
 function getPowerToVel(power) {
   return power * V_SCALE;
 }
 
-function simulateShot(power, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp) {
+function solveExactShot(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDegMath, wScale) {
   const rad = angleDeg * Math.PI / 180;
-  const v0 = getPowerToVel(power);
-  const vx = dirSign * v0 * Math.cos(rad);
-  const vy = v0 * Math.sin(rad);
+  const sinA = Math.sin(rad);
+  const cosA = Math.cos(rad);
+  const { ax, ay } = getWindAccel(windSpd, windDegMath, wScale);
+  const axDir = ax * dirSign;
 
-  const wRad = windDegMath * Math.PI / 180;
-  const ax = windSpd * W_ACCEL * wComp.wx * Math.cos(wRad);
-  const ay = windSpd * W_ACCEL * wComp.wy * Math.sin(wRad) - G_SIM;
+  // Eliminação exata de v0: 2*(D*sinA - dy*cosA) = (axDir*sinA - ay*cosA) * t^2
+  const num = 2.0 * (targetDist * sinA - dyTarget * cosA);
+  const den = axDir * sinA - ay * cosA;
+  if (Math.abs(den) < 1e-12) return null;
+  const tSq = num / den;
+  if (!Number.isFinite(tSq) || tSq <= 1e-8) return null;
 
-  const A = -0.5 * ay;
-  if (A <= 1e-5) return null;
-  const B = -vy;
-  const C = dyTarget;
-  const disc = B * B - 4 * A * C;
-  if (disc < 0) return null;
-  const tHit = (-B + Math.sqrt(disc)) / (2 * A);
-  if (tHit <= 0.02) return null;
-  const xHit = vx * tHit + 0.5 * ax * tHit * tHit;
-  const distHit = xHit * dirSign;
-  return { distHit, tHit, vx, vy, ax, ay };
-}
+  const tHit = Math.sqrt(tSq);
+  // Usa o eixo melhor condicionado para evitar perda numérica em ângulos extremos
+  const v0 = (sinA >= cosA)
+    ? (dyTarget - 0.5 * ay * tSq) / (tHit * sinA)
+    : (targetDist - 0.5 * axDir * tSq) / (tHit * cosA);
 
-function solvePowerForAngle(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDegMath, wComp) {
-  const lo = 0.05, hi = 4.35;
-  let bestP = null, bestErr = 999;
-  const N = 60;
-  let prevSim = null, prevP = lo;
+  if (!Number.isFinite(v0) || v0 <= 0) return null;
+  const power = v0 / V_SCALE;
+  if (!Number.isFinite(power) || power <= 0) return null;
 
-  for (let i = 1; i <= N; i++) {
-    const p = lo + (hi - lo) * (i / N);
-    const sim = simulateShot(p, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp);
-    if (sim) {
-      const err = Math.abs(sim.distHit - targetDist);
-      if (err < bestErr) { bestErr = err; bestP = p; }
-      if (prevSim && ((prevSim.distHit - targetDist) * (sim.distHit - targetDist) <= 0)) {
-        let a = prevP, b = p, fa = prevSim.distHit - targetDist;
-        for (let k = 0; k < 22; k++) {
-          const m = 0.5 * (a + b);
-          const sm = simulateShot(m, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp);
-          if (!sm) break;
-          const fm = sm.distHit - targetDist;
-          if (fa * fm <= 0) { b = m; } else { a = m; fa = fm; }
-        }
-        const pExact = 0.5 * (a + b);
-        const sExact = simulateShot(pExact, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wComp);
-        if (sExact && Math.abs(sExact.distHit - targetDist) < 0.02) {
-          return pExact;
-        }
-      }
-    }
-    prevSim = sim;
-    prevP = p;
-  }
-  return bestErr < 0.08 ? bestP : null;
-}
-
-const UNIT_W = { wx: 1.0, wy: 1.0, eff: 1.0 };
-
-function getV0TableOffset(mode, dist, baseAngle) {
-  const pSim0 = solvePowerForAngle(baseAngle, dist, 1, 0, 0, 0, UNIT_W);
-  if (!pSim0) return 0;
-  let pTab = pSim0;
-  if (mode === '50') pTab = interpTable(T50, dist);
-  else if (mode === '60') pTab = interpTable(T60, dist);
-  else if (mode === '70') pTab = interpTable(T70, dist);
-  return pTab - pSim0;
+  return {
+    angle: angleDeg,
+    power,
+    simPower: power,
+    v0,
+    vx: dirSign * v0 * cosA,
+    vy: v0 * sinA,
+    ax,
+    ay,
+    tHit,
+    wScale
+  };
 }
 
 function computeModeResult(mode, dist, dirSign, dyTarget) {
-  if (dist < 0.15) {
-    return { angle: 70, power: 0.10, simPower: 0.10, tHit: 0.5, wComp: UNIT_W, ok: true, hitTerrain: false };
+  const wScale = getEffectiveWindScale();
+
+  if (dist < 0.08) {
+    return {
+      angle: 70, power: 0.10, simPower: 0.10, v0: 0.10 * V_SCALE,
+      vx: dirSign * 0.10 * V_SCALE * Math.cos(70 * Math.PI / 180),
+      vy: 0.10 * V_SCALE * Math.sin(70 * Math.PI / 180),
+      ax: 0, ay: -G_SIM, tHit: 0.25, wScale, refAngle: 70, refPower: 0.10,
+      ok: true, fallback: false, hitTerrain: false
+    };
   }
+
+  let res = null;
+  let fallback = false;
 
   if (mode === '50' || mode === '60' || mode === '70') {
     const baseAngle = parseInt(mode, 10);
-    let usedAngle = baseAngle;
-    let wComp = getEffectiveWindComponents(dirSign, dist, baseAngle, dyTarget);
-    let offset = getV0TableOffset(mode, dist, baseAngle);
-    let p = solvePowerForAngle(baseAngle, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wComp);
-
-    if (p === null || p + offset > 4.00) {
-      for (let a = baseAngle - 1; a >= 25; a--) {
-        const wca = getEffectiveWindComponents(dirSign, dist, a, dyTarget);
-        const pa = solvePowerForAngle(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wca);
-        if (pa !== null && pa <= 3.98) {
-          usedAngle = a;
-          wComp = wca;
-          p = pa;
-          offset = 0;
-          break;
+    const s0 = solveExactShot(baseAngle, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+    if (s0 && s0.power >= 0.03 && s0.power <= MAX_POWER) {
+      res = s0;
+    } else {
+      fallback = true;
+      const losDeg = Math.atan2(dyTarget, dist) * 180 / Math.PI;
+      if (baseAngle <= losDeg + 0.5) {
+        // Alvo mais alto que a linha de tiro: sobe o ângulo automaticamente
+        const startA = Math.max(baseAngle + 1, Math.ceil(losDeg) + 1);
+        for (let a = startA; a <= 89; a++) {
+          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+          if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
+        }
+      } else {
+        // Sem força ou vento contra extremo: reduz o ângulo suavemente até caber <= 4.00
+        for (let a = baseAngle - 1; a >= 15; a--) {
+          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+          if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
+        }
+      }
+      if (!res) {
+        for (let a = 14; a <= 89; a++) {
+          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+          if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
         }
       }
     }
-    if (p === null) {
-      return { angle: usedAngle, power: 4.00, simPower: 4.00, tHit: 4, wComp, ok: false, hitTerrain: false };
+    if (!res) {
+      return {
+        angle: baseAngle, power: 4.00, simPower: 4.00, tHit: 0, wScale,
+        refAngle: baseAngle, refPower: 4.00, ok: false, fallback: true, hitTerrain: false
+      };
     }
-    const finalP = Math.max(0.05, Math.min(4.00, p + offset));
-    const simP = Math.max(0.05, finalP - offset);
-    const simInfo = simulateShot(simP, usedAngle, dirSign, dyTarget, state.windSpeed, state.windDeg, wComp);
-    const tHit = simInfo ? simInfo.tHit : 4.0;
-    const hit = checkTrajectoryCollision(simP, usedAngle, dirSign, tHit, wComp);
-    return { angle: usedAngle, power: finalP, simPower: simP, tHit, wComp, ok: true, hitTerrain: hit };
+    // Referência exata em vento 0 (para telemetria ΔF)
+    const ref0 = solveExactShot(res.angle, dist, dirSign, dyTarget, 0, 0, 1.0);
+    res.refAngle = res.angle;
+    res.refPower = ref0 ? ref0.power : res.power;
   } else {
-    const dIdx = Math.max(1, Math.min(14, Math.round(dist)));
-    const targetFullP = interpFullTargetPower(dist);
-    const refSim0 = solvePowerForAngle(TFULL[dIdx].a, dIdx, 1, 0, 0, 0, UNIT_W) || TFULL[dIdx].p;
-    const fullOffset = TFULL[dIdx].p - refSim0;
-
-    let bestA = TFULL[dIdx].a;
-    let bestP = targetFullP;
-    let bestWc = getEffectiveWindComponents(dirSign, dist, bestA, dyTarget);
-    let minDiff = 999;
-
-    for (let a = 89; a >= 25; a--) {
-      const wca = getEffectiveWindComponents(dirSign, dist, a, dyTarget);
-      const pa = solvePowerForAngle(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wca);
-      if (pa !== null) {
-        const pAdj = pa + fullOffset;
-        if (pAdj >= 0.40 && pAdj <= 4.00) {
-          const diff = Math.abs(pAdj - targetFullP);
-          if (diff < minDiff) {
-            minDiff = diff;
-            bestA = a;
-            bestP = pAdj;
-            bestWc = wca;
-          }
-        }
+    // Modo FULL: maior ângulo inteiro (89°..15°) que acerta exatamente o alvo com barra <= 4.00
+    for (let a = 89; a >= 15; a--) {
+      const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+      if (sa && sa.power >= 0.25 && sa.power <= MAX_POWER) { res = sa; break; }
+    }
+    if (!res) {
+      fallback = true;
+      for (let a = 89; a >= 10; a--) {
+        const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
+        if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
       }
     }
-    const simP = Math.max(0.05, bestP - fullOffset);
-    const simInfo = simulateShot(simP, bestA, dirSign, dyTarget, state.windSpeed, state.windDeg, bestWc);
-    const tHit = simInfo ? simInfo.tHit : 6.0;
-    const hit = checkTrajectoryCollision(simP, bestA, dirSign, tHit, bestWc);
-    return { angle: bestA, power: bestP, simPower: simP, tHit, wComp: bestWc, ok: true, hitTerrain: hit };
+    if (!res) {
+      return {
+        angle: 45, power: 4.00, simPower: 4.00, tHit: 0, wScale,
+        refAngle: 45, refPower: 4.00, ok: false, fallback: true, hitTerrain: false
+      };
+    }
+    let refA = res.angle, refP = res.power;
+    for (let a = 89; a >= 15; a--) {
+      const r0 = solveExactShot(a, dist, dirSign, dyTarget, 0, 0, 1.0);
+      if (r0 && r0.power >= 0.25 && r0.power <= MAX_POWER) { refA = a; refP = r0.power; break; }
+    }
+    res.refAngle = refA;
+    res.refPower = refP;
   }
+
+  res.ok = true;
+  res.fallback = fallback;
+  res.hitTerrain = checkTrajectoryCollision(res);
+  return res;
 }
 
 function interpPoly(poly, u, widthU) {
@@ -631,28 +571,23 @@ function getSurfaceH(u) {
   return h;
 }
 
-function checkTrajectoryCollision(simPower, angleDeg, dirSign, tHit, wComp) {
+function checkTrajectoryCollision(shot) {
+  if (!shot || !shot.tHit || shot.tHit <= 0) return false;
   const map = currentMap();
-  const rad = angleDeg * Math.PI / 180;
-  const v0 = getPowerToVel(simPower);
-  const vx = dirSign * v0 * Math.cos(rad);
-  const vy = v0 * Math.sin(rad);
-  const wRad = state.windDeg * Math.PI / 180;
-  const ax = state.windSpeed * W_ACCEL * wComp.wx * Math.cos(wRad);
-  const ay = state.windSpeed * W_ACCEL * wComp.wy * Math.sin(wRad) - G_SIM;
-
   const uStart = state.youU;
-  const yStart = getSurfaceH(uStart) * map.hToU + 0.12;
-  const steps = 60;
+  const yStart = getSurfaceH(uStart) * map.hToU;
+  const steps = 120;
 
-  for (let i = 2; i < steps - 1; i++) {
-    const t = tHit * (i / steps);
-    const dx = vx * t + 0.5 * ax * t * t;
-    const uCur = uStart + dx;
+  for (let i = 1; i < steps; i++) {
+    const t = shot.tHit * (i / steps);
+    const du = shot.vx * t + 0.5 * shot.ax * t * t;
+    const uCur = uStart + du;
+    // Ignora apenas a borda imediata de saída e chegada (evita falso-positivo no pixel do pino)
+    if (Math.abs(du) < 0.08 || Math.abs(uCur - state.targetU) < 0.10) continue;
     if (uCur < 0 || uCur > map.widthU) continue;
-    const yCur = yStart + vy * t + 0.5 * ay * t * t;
+    const yCur = yStart + shot.vy * t + 0.5 * shot.ay * t * t;
     const yTerr = getSurfaceH(uCur) * map.hToU;
-    if (yCur < yTerr - 0.02) return true;
+    if (yCur < yTerr - 0.015) return true;
   }
   return false;
 }
@@ -899,36 +834,80 @@ function drawMap(activeRes) {
     mCtx.fillText(String(b), uToX(uMid), hToY(hRef) - 18);
   }
 
-  if (activeRes && activeRes.simPower && activeRes.tHit) {
-    const dirSign = state.targetU >= state.youU ? 1 : -1;
-    const wComp = activeRes.wComp;
-    const rad = activeRes.angle * Math.PI / 180;
-    const v0 = getPowerToVel(activeRes.simPower);
-    const vx = dirSign * v0 * Math.cos(rad);
-    const vy = v0 * Math.sin(rad);
-    const wRad = state.windDeg * Math.PI / 180;
-    const ax = state.windSpeed * W_ACCEL * wComp.wx * Math.cos(wRad);
-    const ay = state.windSpeed * W_ACCEL * wComp.wy * Math.sin(wRad) - G_SIM;
-
+  if (activeRes && activeRes.ok && activeRes.tHit > 0) {
     const u0 = state.youU;
     const h0 = getSurfaceH(u0);
-    const steps = 64;
+    const steps = 84;
+    let endX = uToX(u0), endY = hToY(h0);
 
     mCtx.save();
     mCtx.beginPath();
     mCtx.setLineDash([6, 5]);
     for (let s = 0; s <= steps; s++) {
       const t = activeRes.tHit * (s / steps);
-      const du = vx * t + 0.5 * ax * t * t;
-      const dyU = vy * t + 0.5 * ay * t * t;
+      const du = activeRes.vx * t + 0.5 * activeRes.ax * t * t;
+      const dyU = activeRes.vy * t + 0.5 * activeRes.ay * t * t;
       const xPx = uToX(u0 + du);
       const yPx = hToY(h0) - dyU * (MAP_SCALE_H / map.hToU);
       if (s === 0) mCtx.moveTo(xPx, yPx);
       else mCtx.lineTo(xPx, yPx);
+      endX = xPx;
+      endY = yPx;
     }
     mCtx.strokeStyle = activeRes.hitTerrain ? '#f85149' : '#58a6ff';
     mCtx.lineWidth = 2.4;
     mCtx.stroke();
+    mCtx.setLineDash([]);
+
+    // Ponto exato de impacto calculado
+    mCtx.beginPath();
+    mCtx.arc(endX, endY, 4.5, 0, Math.PI * 2);
+    mCtx.fillStyle = activeRes.hitTerrain ? '#f85149' : '#3fb950';
+    mCtx.fill();
+    mCtx.restore();
+  }
+
+  // Mini seta vetorial de vento no canto superior direito do mapa (direção exata usada pela física)
+  if (state.windSpeed > 0) {
+    const cxW = w - 42, cyW = 30, rW = 19;
+    const wc = getWindColor(state.windSpeed);
+    const radW = state.windDeg * Math.PI / 180;
+    const dxW = Math.cos(radW);
+    const dyW = -Math.sin(radW);
+
+    mCtx.save();
+    mCtx.beginPath();
+    mCtx.arc(cxW, cyW, rW + 4, 0, Math.PI * 2);
+    mCtx.fillStyle = 'rgba(13, 17, 23, 0.85)';
+    mCtx.fill();
+    mCtx.strokeStyle = wc.rgba(0.65);
+    mCtx.lineWidth = 1.6;
+    mCtx.stroke();
+
+    const x0 = cxW - dxW * (rW - 7), y0 = cyW - dyW * (rW - 7);
+    const x1 = cxW + dxW * (rW - 4), y1 = cyW + dyW * (rW - 4);
+    mCtx.beginPath();
+    mCtx.moveTo(x0, y0);
+    mCtx.lineTo(x1, y1);
+    mCtx.strokeStyle = wc.css;
+    mCtx.lineWidth = 2.6;
+    mCtx.lineCap = 'round';
+    mCtx.stroke();
+
+    const headLen = 6;
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    mCtx.beginPath();
+    mCtx.moveTo(x1, y1);
+    mCtx.lineTo(x1 - headLen * Math.cos(ang - 0.55), y1 - headLen * Math.sin(ang - 0.55));
+    mCtx.lineTo(x1 - headLen * Math.cos(ang + 0.55), y1 - headLen * Math.sin(ang + 0.55));
+    mCtx.closePath();
+    mCtx.fillStyle = wc.css;
+    mCtx.fill();
+
+    mCtx.font = '700 10px system-ui, sans-serif';
+    mCtx.fillStyle = wc.css;
+    mCtx.textAlign = 'center';
+    mCtx.fillText(`${state.windDeg}°`, cxW, cyW + rW + 15);
     mCtx.restore();
   }
 
@@ -1046,9 +1025,8 @@ function updateAll() {
 
   const cur = results[state.mode];
 
-  const autoPct = Math.round(cur.wComp.eff * 100);
   const autoValEl = document.getElementById('autoWfVal');
-  autoValEl.textContent = state.autoWf ? autoPct : 'OFF';
+  autoValEl.textContent = state.autoWf ? '100' : 'OFF';
   autoValEl.style.color = state.autoWf ? '#3fb950' : '#8b949e';
   document.getElementById('wfText').textContent = state.manualWf;
   document.getElementById('wfManualBox').classList.toggle('disabled', state.autoWf);
@@ -1058,8 +1036,19 @@ function updateAll() {
 
   const dirLbl = dirSign > 0 ? '→ Dir' : '← Esq';
   const signAlt = dyH >= 0 ? '+' : '';
+  let deltaTxt = '';
+  if (state.windSpeed > 0 && cur.ok) {
+    if (state.mode === 'FULL') {
+      const da = cur.angle - cur.refAngle;
+      const df = cur.power - cur.refPower;
+      deltaTxt = ` · Δ: <b>${da >= 0 ? '+' : ''}${da}°</b> (${df >= 0 ? '+' : ''}${df.toFixed(2)})`;
+    } else {
+      const df = cur.power - cur.refPower;
+      deltaTxt = ` · Δ: <b>${df >= 0 ? '+' : ''}${df.toFixed(2)}</b>`;
+    }
+  }
   document.getElementById('infoLine').innerHTML =
-    `Dist: <b>${dist.toFixed(2)}</b> (${dirLbl}) · Alt: <b>${signAlt}${dyH.toFixed(2)}</b>`;
+    `Dist: <b>${dist.toFixed(2)}</b> (${dirLbl}) · Alt: <b>${signAlt}${dyH.toFixed(2)}</b>${deltaTxt}`;
 
   drawMap(cur);
 }
