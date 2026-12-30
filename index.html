@@ -703,7 +703,7 @@ function drawCompass() {
   // Anel externo nítido estilo relógio
   cCtx.beginPath();
   cCtx.arc(cx, cy, R, 0, Math.PI * 2);
-  cCtx.strokeStyle = '#3b4452';
+  cCtx.strokeStyle = '#525d6d';
   cCtx.lineWidth = 3;
   cCtx.stroke();
 
@@ -715,7 +715,7 @@ function drawCompass() {
     const isHour = (s % 5 === 0);
     const isActive = (s === activeInfo.step);
 
-    const r0 = isHour ? R - 13 : R - 8;
+    const r0 = isHour ? R - 15 : R - 10;
     const r1 = R - 1;
 
     cCtx.beginPath();
@@ -723,13 +723,13 @@ function drawCompass() {
     cCtx.lineTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
     if (isActive) {
       cCtx.strokeStyle = '#58a6ff';
-      cCtx.lineWidth = isHour ? 4 : 3.2;
+      cCtx.lineWidth = isHour ? 4.4 : 3.6;
     } else if (isHour) {
-      cCtx.strokeStyle = '#c9d1d9';
-      cCtx.lineWidth = 2.8;
+      cCtx.strokeStyle = '#f0f6fc';
+      cCtx.lineWidth = 3.2;
     } else {
-      cCtx.strokeStyle = '#8b949e';
-      cCtx.lineWidth = 1.9;
+      cCtx.strokeStyle = '#c9d1d9';
+      cCtx.lineWidth = 2.3;
     }
     cCtx.stroke();
   }
