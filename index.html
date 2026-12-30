@@ -80,6 +80,30 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .wf-manual-box{display:inline-flex;align-items:center;gap:4px;transition:opacity 0.15s}
 .wf-manual-box.disabled{opacity:0.38;pointer-events:none}
 
+
+.btn-top.cal-open{border-color:#58a6ff;color:#58a6ff;background:#132036}
+.cal-panel{display:none;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:9px 11px;margin-top:8px;font-size:11px;color:#c9d1d9}
+.cal-panel.open{display:flex;flex-direction:column;gap:8px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-title{font-weight:700;font-size:12px;color:#f0f6fc}
+.cal-title span{color:#3fb950}
+.cal-sub{font-size:10.5px;color:#8b949e}
+.cal-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cal-presets{display:flex;gap:5px;flex-wrap:wrap}
+.cal-pbtn{background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;transition:background .1s,border-color .1s}
+.cal-pbtn:hover{border-color:#58a6ff;color:#f0f6fc}
+.cal-pbtn.active{background:#132036;border-color:#388bfd;color:#58a6ff}
+.cal-input{width:68px;background:#0d1117;border:1px solid #30363d;color:#f0f6fc;border-radius:6px;padding:4px 6px;font-size:12px;font-weight:700;text-align:center;user-select:text;-webkit-user-select:text;outline:none}
+.cal-input:focus{border-color:#58a6ff}
+.cal-go{background:#238636;border:1px solid #3fb950;color:#fff;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer}
+.cal-go:hover{background:#2ea043}
+.cal-stats{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:6px 8px;font-size:10.5px;color:#8b949e;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.cal-stats b{color:#e6edf3}
+.cal-shots-list{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;color:#8b949e}
+.cal-chip{background:#21262d;border:1px solid #30363d;border-radius:4px;padding:2px 6px;color:#c9d1d9}
+.cal-opt{display:inline-flex;align-items:center;gap:4px;background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:3px 7px;color:#c9d1d9;font-size:10.5px}
+.cal-opt input{accent-color:#58a6ff;width:12px;height:12px;cursor:pointer}
+
 @media (max-width: 720px){
   .modes-row{grid-template-columns:repeat(2,1fr)}
 }
@@ -154,7 +178,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
       <div class="foot-card">
         <div id="infoLine">Dist: <b>8.00</b> (→ Dir) · Alt: <b>+0.00</b></div>
         <div class="foot-btns">
-          <label class="wf-auto-lbl" title="Auto ON: física isotrópica padrão (wx=wy, erro angular 0°). Auto OFF: calibração manual igual em X e Y.">
+          <label class="wf-auto-lbl" title="Auto ON: usa o Auto-Fator calibrado (padrão 100 ou aprendido pelos seus tiros). Auto OFF: usa o Fator manual (20 a 250).">
             <input type="checkbox" id="autoWfCheck" checked onchange="toggleAutoWf(this.checked)">
             <span>Auto</span>
             <span class="wf-auto-val" id="autoWfVal">100</span>
@@ -165,11 +189,63 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
             <b id="wfText" style="color:#58a6ff;min-width:26px;text-align:center;display:inline-block">100</b>
             <button class="deg-btn" id="wfPlusBtn">+</button>
           </div>
+          <button class="btn-top" id="calToggleBtn" onclick="toggleCalPanel()">⚙ Calibrar</button>
           <button class="btn-top" onclick="swapPins()">⇄ Inverter</button>
           <button class="btn-top" onclick="zeroWind()">Vento 0</button>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Painel compacto de Auto-Calibração por Tiro Real & Presets de Servidor -->
+  <div class="cal-panel" id="calPanel">
+    <div class="cal-head">
+      <div class="cal-title">Calibração de Vento <span>(Auto-Fator Real)</span></div>
+      <div class="cal-sub">Salvo no navegador · Escala 20 a 250 (100 = K 0.0085)</div>
+    </div>
+
+    <div class="cal-row">
+      <span class="cal-sub">Presets rápidos:</span>
+      <div class="cal-presets" id="calPresets">
+        <button type="button" class="cal-pbtn" data-wf="76" onclick="applyPreset(76)">Fraco 76</button>
+        <button type="button" class="cal-pbtn" data-wf="100" onclick="applyPreset(100)">Padrão 100</button>
+        <button type="button" class="cal-pbtn" data-wf="112" onclick="applyPreset(112)">Médio+ 112</button>
+        <button type="button" class="cal-pbtn" data-wf="135" onclick="applyPreset(135)">Forte 135</button>
+        <button type="button" class="cal-pbtn" data-wf="184" onclick="applyPreset(184)">v1 Orig. 184</button>
+      </div>
+    </div>
+
+    <div class="cal-row">
+      <span class="cal-sub">Após atirar c/ o bot, onde caiu em relação ao ALVO (blocos):</span>
+      <button type="button" class="deg-btn" onclick="stepCalErr(-0.5)">-0.5</button>
+      <button type="button" class="deg-btn" onclick="stepCalErr(-0.1)">-0.1</button>
+      <input type="text" inputmode="decimal" id="calErrInput" class="cal-input" value="0.00" title="Negativo = caiu curto; Positivo = passou do alvo (aceita vírgula ou ponto)">
+      <button type="button" class="deg-btn" onclick="stepCalErr(0.1)">+0.1</button>
+      <button type="button" class="deg-btn" onclick="stepCalErr(0.5)">+0.5</button>
+      <button type="button" class="cal-go" onclick="recordCalShot()">Registrar e Calibrar</button>
+      <button type="button" class="btn-top" onclick="undoCalShot()">Desfazer</button>
+      <button type="button" class="btn-top" onclick="resetCalibration()">Resetar</button>
+    </div>
+
+    <div class="cal-row">
+      <span class="cal-sub">Negativo (<b>-1.0</b>) = caiu 1 bloco curto · Positivo (<b>+1.0</b>) = passou 1 bloco.</span>
+      <label class="cal-opt" title="Ative se o indicador de vento do seu servidor apontar de onde o vento vem em vez de para onde sopra">
+        <input type="checkbox" id="invertWindCheck" onchange="toggleInvertWind(this.checked)">
+        <span>Inverter sentido do vento (180°)</span>
+      </label>
+      <span class="cal-opt" title="Ajuste fino vertical (padrão 100% = isotrópico wx=wy)">
+        <span>Eixo Y:</span>
+        <button type="button" class="deg-btn" onclick="adjYRatio(-2)">-</button>
+        <b id="yRatioText" style="color:#58a6ff;min-width:34px;text-align:center">100%</b>
+        <button type="button" class="deg-btn" onclick="adjYRatio(2)">+</button>
+      </span>
+    </div>
+
+    <div class="cal-stats" id="calStats">
+      <span>Tiros gravados: <b id="calCount">0</b> · Auto-Fator atual: <b id="calFactorReadout" style="color:#3fb950">100</b> (K = <b id="calKReadout">0.0085</b>)</span>
+      <span>Erro médio pós-ajuste: <b id="calRmse">--</b></span>
+    </div>
+    <div class="cal-shots-list" id="calShotsList"></div>
   </div>
 </div>
 
@@ -373,7 +449,11 @@ let state = {
   windDeg: 0,
   mode: '70',
   autoWf: true,
-  manualWf: 100, // 60 a 150 (passo de 1 em 1)
+  autoWfFactor: 100, // 20 a 250 (calibrado automaticamente por tiros reais ou preset)
+  manualWf: 100,     // 20 a 250 (passo de 1 em 1)
+  yRatio: 100,       // 50 a 150 (%) - padrão 100% = isotrópico wx === wy
+  invertWind: false, // false = seta aponta p/ onde sopra; true = inverte 180°
+  calShots: [],
   draggingMap: null
 };
 
@@ -386,16 +466,26 @@ function currentMap() {
 //   x(t) = v0 * cos(a) * t + 0.5 * ax * t^2 = D
 //   y(t) = v0 * sin(a) * t + 0.5 * ay * t^2 = dyTarget
 // com ax = W * K_ADUKA * s * cos(theta), ay = W * K_ADUKA * s * sin(theta) - G_SIM
-function getEffectiveWindScale() {
-  return state.autoWf ? 1.00 : (state.manualWf / 100);
+function getEffectiveWindDeg(rawDeg) {
+  const d = (rawDeg !== undefined) ? rawDeg : state.windDeg;
+  return state.invertWind ? ((d + 180) % 360) : d;
 }
 
-function getWindAccel(windSpd, windDegMath, wScale) {
+function getEffectiveWindScale() {
+  return (state.autoWf ? state.autoWfFactor : state.manualWf) / 100;
+}
+
+function getEffectiveYRatio() {
+  return state.yRatio / 100;
+}
+
+function getWindAccel(windSpd, windDegMath, wScale, yRatioOverride) {
   const wRad = windDegMath * Math.PI / 180;
   const aMag = windSpd * K_ADUKA * wScale;
+  const yr = (yRatioOverride !== undefined) ? yRatioOverride : getEffectiveYRatio();
   return {
     ax: aMag * Math.cos(wRad),
-    ay: aMag * Math.sin(wRad) - G_SIM
+    ay: aMag * yr * Math.sin(wRad) - G_SIM
   };
 }
 
@@ -403,11 +493,11 @@ function getPowerToVel(power) {
   return power * V_SCALE;
 }
 
-function solveExactShot(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDegMath, wScale) {
+function solveExactShot(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDegMath, wScale, yRatioOverride) {
   const rad = angleDeg * Math.PI / 180;
   const sinA = Math.sin(rad);
   const cosA = Math.cos(rad);
-  const { ax, ay } = getWindAccel(windSpd, windDegMath, wScale);
+  const { ax, ay } = getWindAccel(windSpd, windDegMath, wScale, yRatioOverride);
   const axDir = ax * dirSign;
 
   // Eliminação exata de v0: 2*(D*sinA - dy*cosA) = (axDir*sinA - ay*cosA) * t^2
@@ -427,13 +517,18 @@ function solveExactShot(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDe
   const power = v0 / V_SCALE;
   if (!Number.isFinite(power) || power <= 0) return null;
 
+  const vy = v0 * sinA;
+  const vyHit = vy + ay * tHit; // <= 0 garante chegada descendente (evita bater na encosta subindo)
+
   return {
     angle: angleDeg,
     power,
     simPower: power,
     v0,
     vx: dirSign * v0 * cosA,
-    vy: v0 * sinA,
+    vy,
+    vyHit,
+    ascending: vyHit > 1e-9,
     ax,
     ay,
     tHit,
@@ -441,14 +536,31 @@ function solveExactShot(angleDeg, targetDist, dirSign, dyTarget, windSpd, windDe
   };
 }
 
+function forwardLandDist(power, angleDeg, dirSign, dyTarget, windSpd, windDegMath, wScale, yRatioOverride) {
+  const rad = angleDeg * Math.PI / 180;
+  const v0 = getPowerToVel(power);
+  const vx = dirSign * v0 * Math.cos(rad);
+  const vy = v0 * Math.sin(rad);
+  const { ax, ay } = getWindAccel(windSpd, windDegMath, wScale, yRatioOverride);
+  const A = -0.5 * ay;
+  if (A <= 1e-6) return null;
+  const disc = vy * vy - 4.0 * A * dyTarget;
+  if (disc < 0) return null;
+  const tHit = (vy + Math.sqrt(disc)) / (2.0 * A);
+  if (!Number.isFinite(tHit) || tHit <= 1e-4) return null;
+  return (vx * tHit + 0.5 * ax * tHit * tHit) * dirSign;
+}
+
 function computeModeResult(mode, dist, dirSign, dyTarget) {
   const wScale = getEffectiveWindScale();
+  const effDeg = getEffectiveWindDeg();
 
   if (dist < 0.08) {
     return {
       angle: 70, power: 0.10, simPower: 0.10, v0: 0.10 * V_SCALE,
       vx: dirSign * 0.10 * V_SCALE * Math.cos(70 * Math.PI / 180),
       vy: 0.10 * V_SCALE * Math.sin(70 * Math.PI / 180),
+      vyHit: -0.1, ascending: false,
       ax: 0, ay: -G_SIM, tHit: 0.25, wScale, refAngle: 70, refPower: 0.10,
       ok: true, fallback: false, hitTerrain: false
     };
@@ -459,31 +571,36 @@ function computeModeResult(mode, dist, dirSign, dyTarget) {
 
   if (mode === '50' || mode === '60' || mode === '70') {
     const baseAngle = parseInt(mode, 10);
-    const s0 = solveExactShot(baseAngle, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
-    if (s0 && s0.power >= 0.03 && s0.power <= MAX_POWER) {
+    const s0 = solveExactShot(baseAngle, dist, dirSign, dyTarget, state.windSpeed, effDeg, wScale);
+    if (s0 && !s0.ascending && s0.power >= 0.03 && s0.power <= MAX_POWER) {
       res = s0;
     } else {
       fallback = true;
       const losDeg = Math.atan2(dyTarget, dist) * 180 / Math.PI;
-      if (baseAngle <= losDeg + 0.5) {
-        // Alvo mais alto que a linha de tiro: sobe o ângulo automaticamente
+      const needHigher = (s0 && s0.ascending) || (baseAngle <= losDeg + 0.5);
+      if (needHigher) {
+        // Alvo íngreme / chegada ascendente: sobe ângulo para acertar descendo por cima
         const startA = Math.max(baseAngle + 1, Math.ceil(losDeg) + 1);
         for (let a = startA; a <= 89; a++) {
-          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
-          if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
+          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, effDeg, wScale);
+          if (sa && !sa.ascending && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
         }
       } else {
-        // Sem força ou vento contra extremo: reduz o ângulo suavemente até caber <= 4.00
+        // Sem força ou vento contra extremo: reduz ângulo até caber <= 4.00
         for (let a = baseAngle - 1; a >= 15; a--) {
-          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
-          if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
+          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, effDeg, wScale);
+          if (sa && !sa.ascending && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
         }
       }
       if (!res) {
         for (let a = 14; a <= 89; a++) {
-          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
-          if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
+          const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, effDeg, wScale);
+          if (sa && !sa.ascending && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
         }
+      }
+      // Último recurso absoluto se a parede for quase vertical
+      if (!res && s0 && s0.power >= 0.03 && s0.power <= MAX_POWER) {
+        res = s0;
       }
     }
     if (!res) {
@@ -492,21 +609,20 @@ function computeModeResult(mode, dist, dirSign, dyTarget) {
         refAngle: baseAngle, refPower: 4.00, ok: false, fallback: true, hitTerrain: false
       };
     }
-    // Referência exata em vento 0 (para telemetria ΔF)
     const ref0 = solveExactShot(res.angle, dist, dirSign, dyTarget, 0, 0, 1.0);
     res.refAngle = res.angle;
     res.refPower = ref0 ? ref0.power : res.power;
   } else {
-    // Modo FULL: maior ângulo inteiro (89°..15°) que acerta exatamente o alvo com barra <= 4.00
+    // Modo FULL: maior ângulo inteiro (89°..15°) descendente com barra <= 4.00
     for (let a = 89; a >= 15; a--) {
-      const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
-      if (sa && sa.power >= 0.25 && sa.power <= MAX_POWER) { res = sa; break; }
+      const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, effDeg, wScale);
+      if (sa && !sa.ascending && sa.power >= 0.25 && sa.power <= MAX_POWER) { res = sa; break; }
     }
     if (!res) {
       fallback = true;
       for (let a = 89; a >= 10; a--) {
-        const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, state.windDeg, wScale);
-        if (sa && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
+        const sa = solveExactShot(a, dist, dirSign, dyTarget, state.windSpeed, effDeg, wScale);
+        if (sa && !sa.ascending && sa.power >= 0.03 && sa.power <= MAX_POWER) { res = sa; break; }
       }
     }
     if (!res) {
@@ -518,7 +634,7 @@ function computeModeResult(mode, dist, dirSign, dyTarget) {
     let refA = res.angle, refP = res.power;
     for (let a = 89; a >= 15; a--) {
       const r0 = solveExactShot(a, dist, dirSign, dyTarget, 0, 0, 1.0);
-      if (r0 && r0.power >= 0.25 && r0.power <= MAX_POWER) { refA = a; refP = r0.power; break; }
+      if (r0 && !r0.ascending && r0.power >= 0.25 && r0.power <= MAX_POWER) { refA = a; refP = r0.power; break; }
     }
     res.refAngle = refA;
     res.refPower = refP;
@@ -871,7 +987,8 @@ function drawMap(activeRes) {
   if (state.windSpeed > 0) {
     const cxW = w - 42, cyW = 30, rW = 19;
     const wc = getWindColor(state.windSpeed);
-    const radW = state.windDeg * Math.PI / 180;
+    const effDegW = getEffectiveWindDeg();
+    const radW = effDegW * Math.PI / 180;
     const dxW = Math.cos(radW);
     const dyW = -Math.sin(radW);
 
@@ -907,7 +1024,7 @@ function drawMap(activeRes) {
     mCtx.font = '700 10px system-ui, sans-serif';
     mCtx.fillStyle = wc.css;
     mCtx.textAlign = 'center';
-    mCtx.fillText(`${state.windDeg}°`, cxW, cyW + rW + 15);
+    mCtx.fillText(`${effDegW}°`, cxW, cyW + rW + 15);
     mCtx.restore();
   }
 
@@ -964,11 +1081,217 @@ mCanvas.addEventListener('pointermove', (e) => {
 mCanvas.addEventListener('pointerup', () => { state.draggingMap = null; });
 mCanvas.addEventListener('pointercancel', () => { state.draggingMap = null; });
 
-// === BOTÕES DE FATOR DE VENTO MANUAL (60 A 150, DE 1 EM 1) ===
+// === PERSISTÊNCIA LOCAL (SALVA AUTO-FATOR, CALIBRAÇÃO E PREFERÊNCIAS) ===
+const STORAGE_KEY = 'aduka_calc_cal_v1';
+
+function saveSettings() {
+  try {
+    const payload = {
+      autoWf: state.autoWf,
+      autoWfFactor: state.autoWfFactor,
+      manualWf: state.manualWf,
+      yRatio: state.yRatio,
+      invertWind: state.invertWind,
+      calShots: state.calShots.slice(-20)
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    if (typeof p.autoWf === 'boolean') state.autoWf = p.autoWf;
+    if (Number.isFinite(p.autoWfFactor)) state.autoWfFactor = Math.max(20, Math.min(250, Math.round(p.autoWfFactor)));
+    if (Number.isFinite(p.manualWf)) state.manualWf = Math.max(20, Math.min(250, Math.round(p.manualWf)));
+    if (Number.isFinite(p.yRatio)) state.yRatio = Math.max(50, Math.min(150, Math.round(p.yRatio)));
+    if (typeof p.invertWind === 'boolean') state.invertWind = p.invertWind;
+    if (Array.isArray(p.calShots)) state.calShots = p.calShots.slice(-20);
+  } catch (e) {}
+}
+
+// === BOTÕES DE FATOR DE VENTO MANUAL (20 A 250, DE 1 EM 1) ===
 function adjWf(d) {
   if (state.autoWf) return;
-  state.manualWf = Math.max(60, Math.min(150, state.manualWf + d));
+  state.manualWf = Math.max(20, Math.min(250, state.manualWf + d));
+  saveSettings();
   updateAll();
+}
+
+// === PAINEL DE AUTO-CALIBRAÇÃO POR TIRO REAL (OTIMIZAÇÃO MÍNIMO QUADRÁTICA) ===
+let lastModeResults = {};
+
+function toggleCalPanel() {
+  const panel = document.getElementById('calPanel');
+  const open = panel.classList.toggle('open');
+  document.getElementById('calToggleBtn').classList.toggle('cal-open', open);
+}
+
+function applyPreset(val) {
+  const v = Math.max(20, Math.min(250, Math.round(val)));
+  state.autoWfFactor = v;
+  state.manualWf = v;
+  state.autoWf = true;
+  document.getElementById('autoWfCheck').checked = true;
+  saveSettings();
+  updateAll();
+}
+
+function parseDecimalInput(raw) {
+  return parseFloat(String(raw || '').trim().replace(',', '.'));
+}
+
+function stepCalErr(delta) {
+  const el = document.getElementById('calErrInput');
+  const cur = parseDecimalInput(el.value);
+  const base = Number.isFinite(cur) ? cur : 0;
+  el.value = (base + delta).toFixed(2);
+}
+
+function toggleInvertWind(checked) {
+  state.invertWind = checked;
+  if (state.calShots.length > 0) recalibrateFromShots();
+  saveSettings();
+  updateAll();
+}
+
+function adjYRatio(delta) {
+  state.yRatio = Math.max(50, Math.min(150, state.yRatio + delta));
+  saveSettings();
+  updateAll();
+}
+
+function calLossForScale(scale, shots) {
+  let sumSq = 0;
+  for (const sh of shots) {
+    const effDeg = state.invertWind ? ((sh.rawDeg + 180) % 360) : sh.rawDeg;
+    const x = forwardLandDist(sh.power, sh.angle, sh.dirSign, sh.dyU, sh.windSpeed, effDeg, scale);
+    if (x === null) return 1e9;
+    const diff = x - sh.landDist;
+    sumSq += diff * diff;
+  }
+  return sumSq;
+}
+
+function fitOptimalScale(shots) {
+  if (!shots.length) return 1.0;
+  let bestS = 1.0, bestL = Infinity;
+  for (let i = 20; i <= 250; i++) {
+    const s = i / 100;
+    const l = calLossForScale(s, shots);
+    if (l < bestL) { bestL = l; bestS = s; }
+  }
+  let lo = Math.max(0.20, bestS - 0.02);
+  let hi = Math.min(2.50, bestS + 0.02);
+  const phi = (Math.sqrt(5) - 1) / 2;
+  for (let k = 0; k < 28; k++) {
+    const m1 = hi - phi * (hi - lo);
+    const m2 = lo + phi * (hi - lo);
+    if (calLossForScale(m1, shots) < calLossForScale(m2, shots)) hi = m2;
+    else lo = m1;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function recalibrateFromShots() {
+  if (!state.calShots.length) return;
+  const optScale = fitOptimalScale(state.calShots);
+  const pct = Math.max(20, Math.min(250, Math.round(optScale * 100)));
+  state.autoWfFactor = pct;
+  state.manualWf = pct;
+  state.autoWf = true;
+  document.getElementById('autoWfCheck').checked = true;
+}
+
+function recordCalShot() {
+  if (state.windSpeed <= 0) {
+    document.getElementById('calRmse').textContent = 'selecione vento > 0';
+    return;
+  }
+  const cur = lastModeResults[state.mode];
+  if (!cur || !cur.ok) return;
+  const errVal = parseDecimalInput(document.getElementById('calErrInput').value);
+  if (!Number.isFinite(errVal)) {
+    document.getElementById('calRmse').textContent = 'valor inválido';
+    return;
+  }
+
+  const dist = Math.abs(state.targetU - state.youU);
+  const dirSign = state.targetU >= state.youU ? 1 : -1;
+  const dyU = (getSurfaceH(state.targetU) - getSurfaceH(state.youU)) * currentMap().hToU;
+  const landDist = Math.max(0.05, dist + errVal);
+
+  state.calShots.push({
+    angle: cur.angle,
+    power: +cur.power.toFixed(3),
+    dist: +dist.toFixed(2),
+    landDist: +landDist.toFixed(2),
+    errInput: +errVal.toFixed(2),
+    dirSign,
+    dyU: +dyU.toFixed(3),
+    windSpeed: state.windSpeed,
+    rawDeg: state.windDeg,
+    hourLbl: state.windSub === 0 ? `${state.windHour}h` : `${state.windHour}h.${state.windSub}`
+  });
+  recalibrateFromShots();
+  document.getElementById('calErrInput').value = '0.00';
+  saveSettings();
+  updateAll();
+}
+
+function undoCalShot() {
+  if (!state.calShots.length) return;
+  state.calShots.pop();
+  if (state.calShots.length) recalibrateFromShots();
+  else { state.autoWfFactor = 100; state.manualWf = 100; }
+  saveSettings();
+  updateAll();
+}
+
+function resetCalibration() {
+  state.calShots = [];
+  state.autoWfFactor = 100;
+  state.manualWf = 100;
+  state.yRatio = 100;
+  state.invertWind = false;
+  state.autoWf = true;
+  document.getElementById('autoWfCheck').checked = true;
+  document.getElementById('invertWindCheck').checked = false;
+  saveSettings();
+  updateAll();
+}
+
+function updateCalUI() {
+  document.getElementById('calCount').textContent = String(state.calShots.length);
+  const activeF = state.autoWf ? state.autoWfFactor : state.manualWf;
+  document.getElementById('calFactorReadout').textContent = String(activeF);
+  document.getElementById('calKReadout').textContent = (K_ADUKA * activeF / 100).toFixed(4);
+  document.getElementById('yRatioText').textContent = state.yRatio + '%';
+  document.getElementById('invertWindCheck').checked = state.invertWind;
+
+  document.querySelectorAll('#calPresets .cal-pbtn').forEach((b) => {
+    b.classList.toggle('active', state.autoWf && parseInt(b.dataset.wf, 10) === state.autoWfFactor);
+  });
+
+  if (state.calShots.length > 0) {
+    const sc = activeF / 100;
+    const rmse = Math.sqrt(calLossForScale(sc, state.calShots) / state.calShots.length);
+    document.getElementById('calRmse').textContent = `±${rmse.toFixed(2)} bl`;
+  } else {
+    document.getElementById('calRmse').textContent = '--';
+  }
+
+  const list = document.getElementById('calShotsList');
+  list.innerHTML = '';
+  state.calShots.slice(-8).forEach((sh) => {
+    const chip = document.createElement('span');
+    chip.className = 'cal-chip';
+    const sg = sh.errInput >= 0 ? '+' : '';
+    chip.textContent = `${sh.hourLbl} V${sh.windSpeed} ${sh.angle}°/${sh.power.toFixed(2)} (${sg}${sh.errInput.toFixed(2)}bl)`;
+    list.appendChild(chip);
+  });
 }
 
 function bindHoldButton(btnId, delta) {
@@ -1001,6 +1324,7 @@ bindHoldButton('wfPlusBtn', 1);
 function toggleAutoWf(checked) {
   state.autoWf = checked;
   document.getElementById('wfManualBox').classList.toggle('disabled', checked);
+  saveSettings();
   updateAll();
 }
 
@@ -1022,11 +1346,12 @@ function updateAll() {
     const el = document.getElementById('val' + m);
     el.innerHTML = `${r.angle}° · ${r.power.toFixed(2)}<span class="dot ${r.hitTerrain ? 'hit' : ''}"></span>`;
   });
+  lastModeResults = results;
 
   const cur = results[state.mode];
 
   const autoValEl = document.getElementById('autoWfVal');
-  autoValEl.textContent = state.autoWf ? '100' : 'OFF';
+  autoValEl.textContent = state.autoWf ? String(state.autoWfFactor) : 'OFF';
   autoValEl.style.color = state.autoWf ? '#3fb950' : '#8b949e';
   document.getElementById('wfText').textContent = state.manualWf;
   document.getElementById('wfManualBox').classList.toggle('disabled', state.autoWf);
@@ -1050,6 +1375,7 @@ function updateAll() {
   document.getElementById('infoLine').innerHTML =
     `Dist: <b>${dist.toFixed(2)}</b> (${dirLbl}) · Alt: <b>${signAlt}${dyH.toFixed(2)}</b>${deltaTxt}`;
 
+  updateCalUI();
   drawMap(cur);
 }
 
@@ -1090,6 +1416,8 @@ function toggleFull() {
   }
 }
 
+loadSettings();
+document.getElementById('autoWfCheck').checked = state.autoWf;
 syncWindDeg();
 buildDirectionGrids();
 buildWindGrid();
