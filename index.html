@@ -35,6 +35,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .clock-box-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
 .clock-box-val{font-size:15px;font-weight:800;color:#f0f6fc;line-height:1.1;white-space:nowrap}
 .clock-box-val .sub{color:#58a6ff;font-size:13px;font-weight:800}
+.clock-box-val .sub.mid{color:#f85149}
 
 .wind-pad-wrap{width:100%}
 .wind-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
@@ -687,7 +688,8 @@ function updateClockBox() {
   if (sub === 0) {
     el.innerHTML = `${hour}h`;
   } else {
-    el.innerHTML = `${hour}h <span class="sub">.${sub}</span>`;
+    const cls = sub === 3 ? 'sub mid' : 'sub';
+    el.innerHTML = `${hour}h <span class="${cls}">.${sub}</span>`;
   }
 }
 
@@ -723,7 +725,7 @@ function drawCompass() {
     cCtx.moveTo(cx + r0 * Math.cos(rad), cy + r0 * Math.sin(rad));
     cCtx.lineTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
     if (isActive) {
-      cCtx.strokeStyle = '#58a6ff';
+      cCtx.strokeStyle = isMid ? '#f85149' : '#58a6ff';
       cCtx.lineWidth = isHour ? 4.4 : 3.5;
     } else if (isHour) {
       cCtx.strokeStyle = '#f0f6fc';
@@ -772,7 +774,7 @@ function drawCompass() {
   const dotY = cy + R * Math.sin(pRad);
   cCtx.beginPath();
   cCtx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
-  cCtx.fillStyle = '#58a6ff';
+  cCtx.fillStyle = activeInfo.sub === 3 ? '#f85149' : '#58a6ff';
   cCtx.fill();
 
   // Miolo central com o valor do vento
