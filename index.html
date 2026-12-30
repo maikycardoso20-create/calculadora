@@ -24,14 +24,14 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .layout-grid{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
 
 /* Coluna esquerda: Bússola à esquerda + Quadrado de Hora à direita + Teclado de Vento */
-.left-col{width:232px;min-width:232px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.left-col{width:240px;min-width:240px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
 .compass-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .compass-wrap{position:relative;width:152px;height:152px;touch-action:none;flex-shrink:0}
 #compassCanvas{width:152px;height:152px;display:block;cursor:pointer;touch-action:none}
 #compassCanvas:active{cursor:grabbing}
 
-/* Quadrado indicador da hora (.1 a .4) ao lado direito da bússola */
-.clock-box{flex:1;min-width:56px;height:66px;background:#0d1117;border:1px solid #30363d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-shadow:inset 0 1px 4px rgba(0,0,0,0.45)}
+/* Quadrado indicador da hora (.1 a .5) ao lado direito da bússola */
+.clock-box{flex:1;min-width:64px;height:66px;background:#0d1117;border:1px solid #30363d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;box-shadow:inset 0 1px 4px rgba(0,0,0,0.45)}
 .clock-box-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
 .clock-box-val{font-size:15px;font-weight:800;color:#f0f6fc;line-height:1.1;white-space:nowrap}
 .clock-box-val .sub{color:#58a6ff;font-size:13px;font-weight:800}
@@ -99,13 +99,13 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 
 <div id="appPanel">
   <div class="layout-grid">
-    <!-- Coluna Esquerda: Bússola à esquerda + Quadrado da Hora (.1 a .4) à direita + Botões de Vento -->
+    <!-- Coluna Esquerda: Bússola à esquerda + Quadrado da Hora (.1 a .5) à direita + Botões de Vento -->
     <div class="left-col">
       <div class="compass-row">
         <div class="compass-wrap">
           <canvas id="compassCanvas" width="304" height="304"></canvas>
         </div>
-        <div class="clock-box" title="Posição exata na bússola (.1 a .4 entre horas)">
+        <div class="clock-box" title="Posição exata na bússola (.1 a .5 entre horas)">
           <span class="clock-box-lbl">Hora</span>
           <div class="clock-box-val" id="clockBoxVal">3h</div>
         </div>
@@ -667,17 +667,17 @@ function updateWindGridUI() {
   });
 }
 
-// === BÚSSOLA 360° COM 60 TRAÇOS (.1 A .4 ENTRE CADA HORA) E CAIXA INDICADORA ===
+// === BÚSSOLA 360° COM 72 TRAÇOS (.1 A .5 ENTRE CADA HORA) E CAIXA INDICADORA ===
 const cCanvas = document.getElementById('compassCanvas');
 const cCtx = cCanvas.getContext('2d');
 
-// Converte windDeg (0=3h, 90=12h, 180=9h, 270=6h) em { hour: 1..12, sub: 0..4, step: 0..59 }
+// Converte windDeg (0=3h, 90=12h, 180=9h, 270=6h) em { hour: 1..12, sub: 0..5, step: 0..71 }
 function getClockSubdivision(degMath) {
   const clockDeg = ((90 - degMath) % 360 + 360) % 360;
-  const step = Math.round(clockDeg / 6) % 60; // 60 divisões (5 por hora -> .0, .1, .2, .3, .4)
-  let hour = Math.floor(step / 5);
+  const step = Math.round(clockDeg / 5) % 72; // 72 divisões (6 por hora -> .0, .1, .2, .3, .4, .5)
+  let hour = Math.floor(step / 6);
   if (hour === 0) hour = 12;
-  const sub = step % 5;
+  const sub = step % 6;
   return { hour, sub, step };
 }
 
@@ -707,15 +707,16 @@ function drawCompass() {
   cCtx.lineWidth = 3;
   cCtx.stroke();
 
-  // 60 marcações (a cada 6°): 12 horas principais + 4 traços bem visíveis (.1 a .4) entre cada hora
-  for (let s = 0; s < 60; s++) {
-    const clockDeg = s * 6;
+  // 72 marcações (a cada 5°): 12 horas principais + 5 traços bem visíveis (.1 a .5) entre cada hora
+  for (let s = 0; s < 72; s++) {
+    const clockDeg = s * 5;
     const degMath = ((90 - clockDeg) % 360 + 360) % 360;
     const rad = -degMath * Math.PI / 180;
-    const isHour = (s % 5 === 0);
+    const isHour = (s % 6 === 0);
+    const isMid = (s % 6 === 3); // .3 fica exatamente na metade (15°) entre duas horas
     const isActive = (s === activeInfo.step);
 
-    const r0 = isHour ? R - 15 : R - 10;
+    const r0 = isHour ? R - 15 : (isMid ? R - 12 : R - 9.5);
     const r1 = R - 1;
 
     cCtx.beginPath();
@@ -723,13 +724,16 @@ function drawCompass() {
     cCtx.lineTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
     if (isActive) {
       cCtx.strokeStyle = '#58a6ff';
-      cCtx.lineWidth = isHour ? 4.4 : 3.6;
+      cCtx.lineWidth = isHour ? 4.4 : 3.5;
     } else if (isHour) {
       cCtx.strokeStyle = '#f0f6fc';
       cCtx.lineWidth = 3.2;
+    } else if (isMid) {
+      cCtx.strokeStyle = '#e6edf3';
+      cCtx.lineWidth = 2.4;
     } else {
       cCtx.strokeStyle = '#c9d1d9';
-      cCtx.lineWidth = 2.3;
+      cCtx.lineWidth = 2.1;
     }
     cCtx.stroke();
   }
