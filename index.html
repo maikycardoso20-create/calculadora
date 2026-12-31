@@ -23,43 +23,66 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 #appPanel{padding:8px;max-width:940px;margin:0 auto}
 .layout-grid{display:flex;flex-wrap:nowrap;gap:8px;align-items:stretch}
 
-/* Coluna esquerda: Direção (1h-12h + .1-.5) + Caixa Hora/Vento + Vento (0-26) */
-.left-col{width:236px;min-width:236px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
-.pad-section{display:flex;flex-direction:column;gap:4px;width:100%}
-.pad-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:#8b949e;padding-left:2px}
-.hour-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
-.sub-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%}
-.wind-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+/* Coluna esquerda: Bússola (imagem 3) + Caixa Hora/Vento compacta (imagem 2) + Vento 0-26 */
+.left-col{width:242px;min-width:242px;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.compass-row{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.compass-wrap{position:relative;width:154px;height:154px;touch-action:none;flex-shrink:0}
+#compassCanvas{width:154px;height:154px;display:block;cursor:pointer;touch-action:none}
+#compassCanvas:active{cursor:grabbing}
+.clock-box{flex:1;min-width:56px;height:56px;background:#0d1117;border:1px solid #30363d;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;box-shadow:inset 0 1px 4px rgba(0,0,0,0.45)}
+.clock-box-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
+.clock-box-val{font-size:13.5px;font-weight:800;color:#f0f6fc;line-height:1.1;white-space:nowrap}
+.clock-box-val .sub{color:#58a6ff;font-size:12px;font-weight:800}
+.clock-box-val .sub.mid{color:#f85149}
 
-.wbtn,.hbtn,.sbtn{background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;height:26px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s,border-color .1s,color .1s,box-shadow .1s,transform .06s;touch-action:manipulation}
-.wbtn{font-size:12px}
-.wbtn:hover,.hbtn:hover,.sbtn:hover{background:#1c232d;border-color:#484f58;color:#f0f6fc}
-.wbtn:active,.hbtn:active,.sbtn:active{transform:scale(0.94)}
-
-.hbtn.active,.sbtn.active{background:#1f6feb;border-color:#58a6ff;color:#ffffff;box-shadow:0 0 8px rgba(56,139,253,0.45)}
-.sbtn.mid-btn{color:#f2cc60}
-.sbtn.mid-btn.active{background:#facc15;border-color:#fde047;color:#0d1117;box-shadow:0 0 8px rgba(250,204,21,0.45)}
-
-.wbtn.span2{grid-column:span 2}
-
-/* Linha central: Caixa Hora/Vento + botão de confirmar disparo/acerto à direita (compactos e afastados da hora) */
-.status-row{display:flex;align-items:center;gap:6px;width:100%;margin:9px 0}
+.status-row{display:flex;align-items:center;gap:6px;width:100%;margin:2px 0}
 .status-box{flex:1;min-width:0;background:#0d1117;border:1px solid #30363d;border-radius:7px;padding:4px 6px;display:flex;align-items:center;justify-content:space-around;gap:4px;box-shadow:inset 0 1px 4px rgba(0,0,0,0.45);transition:border-color .15s,box-shadow .15s}
 .status-part{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .status-sep{width:1px;height:22px;background:#21262d;flex-shrink:0}
 .status-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
 .status-val{font-size:13px;font-weight:800;color:#f0f6fc;line-height:1.1;white-space:nowrap}
-.status-val .sub{color:#58a6ff;font-size:11.5px;font-weight:800}
-.status-val .sub.mid{color:#facc15}
 
-/* Coluna direita: Mapa + Barra de força + Modos + Controles */
+.float-hit-wrap{position:relative;flex-shrink:0;z-index:10;display:flex;align-items:center;justify-content:center}
+.float-hit-toast{position:absolute;right:0;bottom:calc(100% + 8px);transform:translateY(4px);font-size:10px;font-weight:800;color:#3fb950;background:rgba(13,17,23,0.94);border:1px solid #3fb950;border-radius:6px;padding:2px 7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 2px 8px rgba(0,0,0,0.5)}
+.float-hit-toast.show{opacity:1;transform:translateY(0)}
+.float-hit-btn{position:relative;width:36px;height:36px;padding:2px;border-radius:9px;background:#ffffff;border:2px solid #3fb950;box-shadow:0 3px 10px rgba(0,0,0,0.45);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:transform .1s,box-shadow .15s,border-color .15s}
+.float-hit-btn:hover{transform:scale(1.06);box-shadow:0 5px 14px rgba(63,185,80,0.45)}
+.float-hit-btn:active{transform:scale(0.92)}
+.float-hit-btn.flash{border-color:#56d364;box-shadow:0 0 16px rgba(86,211,100,0.85)}
+.float-hit-btn img{width:100%;height:100%;display:block;border-radius:6px;object-fit:contain;background:#ffffff;pointer-events:none}
+.float-hit-badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#238636;border:1.5px solid #0d1117;color:#ffffff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,0.5);pointer-events:none}
+
+.wind-pad-wrap{width:100%}
+.wind-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+.wbtn{background:#0d1117;border:1px solid #30363d;color:#c9d1d9;border-radius:6px;height:26px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s,border-color .1s,color .1s,box-shadow .1s,transform .06s;touch-action:manipulation}
+.wbtn:hover{background:#1c232d;border-color:#484f58;color:#f0f6fc}
+.wbtn:active{transform:scale(0.94)}
+.wbtn.active{background:#1f6feb;border-color:#58a6ff;color:#ffffff;box-shadow:0 0 8px rgba(56,139,253,0.45)}
+.wbtn.span2{grid-column:span 2}
+
+/* Coluna direita: Mapa + Régua de força (imagem 6/7) + Modos + Controles */
 .right-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
 .map-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
-.map-wrap{position:relative;width:100%;height:196px;touch-action:none}
+.map-wrap{position:relative;width:100%;height:190px;touch-action:none}
 #mapCanvas{width:100%;height:100%;display:block;border-radius:6px;background:#090d13;touch-action:none}
-.pbar-wrap{margin-top:6px;position:relative;height:20px;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:hidden}
-.pbar-fill{height:100%;background:linear-gradient(90deg,#1f6f3d,#2ea043,#56d364);width:0%;transition:width 0.08s}
-.pbar-ticks{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 7px;font-size:10px;font-weight:700;color:#e6edf3;pointer-events:none;text-shadow:0 1px 2px #000}
+
+/* HUD sobre o mapa */
+.map-hud{position:absolute;top:7px;left:8px;z-index:5;pointer-events:none;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 76px);background:rgba(13,17,23,0.84);border:1px solid rgba(48,54,61,0.92);border-radius:8px;padding:4px 9px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.45);transition:border-color .18s}
+.map-hud.pulse{border-color:rgba(88,166,255,0.85)}
+.hud-item{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.hud-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.45px;color:#8b949e}
+.hud-val{font-size:12px;font-weight:800;color:#f0f6fc}
+.hud-val.good{color:#3fb950}
+.hud-val.mid{color:#facc15}
+.hud-val.low{color:#f85149}
+.hud-sep{width:1px;height:13px;background:#30363d;flex-shrink:0}
+
+/* Régua de força idêntica (imagem 6/7 e imagem 5) */
+.ruler-wrap{margin-top:6px;position:relative;height:38px;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:hidden;touch-action:none}
+.ruler-canvas{width:100%;height:100%;display:block;touch-action:none}
+.ruler-wrap.interactive{cursor:grab;border-color:#3fb950;box-shadow:inset 0 0 0 1px rgba(63,185,80,0.28)}
+.ruler-wrap.interactive:active{cursor:grabbing}
+.ruler-wrap.mirror{pointer-events:none}
 
 .modes-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .mcard{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:7px 9px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:border-color .12s,background .12s}
@@ -81,7 +104,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .wf-manual-box{display:inline-flex;align-items:center;gap:4px;transition:opacity 0.15s}
 .wf-manual-box.disabled{opacity:0.38;pointer-events:none}
 
-
+/* Painel Calibrar simplificado: régua interativa (imagem 5) + botão Registrar e Calibrar à esquerda (imagem 8) */
 .btn-top.cal-open{border-color:#58a6ff;color:#58a6ff;background:#132036}
 .cal-panel{display:none;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:11px;color:#c9d1d9}
 .cal-panel.open{display:flex;flex-direction:column;gap:8px}
@@ -89,34 +112,25 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .cal-title{font-weight:700;font-size:12px;color:#f0f6fc}
 .cal-title span{color:#3fb950}
 .cal-sub{font-size:10.5px;color:#8b949e}
-.cal-context{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 12px}
-.cal-ctx-item{display:flex;flex-direction:column;gap:1px;font-size:11px;color:#c9d1d9}
-.cal-ctx-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
-.cal-ctx-val{font-size:12px;font-weight:700;color:#f0f6fc}
-.cal-ctx-val.ok{color:#3fb950}
-.cal-ctx-val.warn{color:#f2cc60}
-.cal-ctx-val.bad{color:#f85149}
-.cal-ctx-val.accent{color:#58a6ff}
-.cal-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.cal-input{width:68px;background:#0d1117;border:1px solid #30363d;color:#f0f6fc;border-radius:6px;padding:4px 6px;font-size:12px;font-weight:700;text-align:center;user-select:text;-webkit-user-select:text;outline:none}
-.cal-input:focus{border-color:#58a6ff}
-.cal-go{background:#238636;border:1px solid #3fb950;color:#fff;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer}
-.cal-go:hover{background:#2ea043}
-.cal-stats{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:6px 9px;font-size:10.5px;color:#8b949e;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
-.cal-stats b{color:#e6edf3}
+.cal-bar-row{display:flex;align-items:center;gap:8px;width:100%}
+.cal-bar-row .ruler-wrap{margin-top:0;flex:1;min-width:0}
+.cal-reg-btn{background:#238636;border:1px solid #3fb950;color:#fff;border-radius:6px;height:38px;padding:0 12px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .12s,transform .06s}
+.cal-reg-btn:hover{background:#2ea043}
+.cal-reg-btn:active{transform:scale(0.96)}
+.cal-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;color:#8b949e}
+.cal-meta b{color:#e6edf3}
 .cal-msg{font-size:10.5px;font-weight:600;color:#3fb950}
 .cal-msg.err{color:#f85149}
+.cal-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .cal-shots-list{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;color:#8b949e}
 .cal-chip{background:#21262d;border:1px solid #30363d;border-radius:4px;padding:2px 6px;color:#c9d1d9}
 
-
-/* Indicador discreto de sync no botão Calibrar + status automático Google Planilhas */
+/* Sync status */
 .sync-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6e7681;margin-left:5px;vertical-align:middle;transition:background .2s,box-shadow .2s}
 .sync-dot.ok{background:#3fb950;box-shadow:0 0 6px rgba(63,185,80,0.65)}
 .sync-dot.busy{background:#facc15;box-shadow:0 0 6px rgba(250,204,21,0.65)}
 .sync-dot.err{background:#f85149;box-shadow:0 0 6px rgba(248,81,73,0.65)}
-
-.sync-box{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.sync-box{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:4px}
 .sync-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .sync-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:#8b949e}
 .sync-title b{color:#58a6ff}
@@ -127,7 +141,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .sync-note{font-size:10px;color:#8b949e;line-height:1.35}
 .sync-note.err{color:#f85149}
 
-/* Modal de senha numérica para Resetar */
+/* Modal senha Resetar */
 .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(1,4,9,0.75);align-items:center;justify-content:center;z-index:999;padding:16px}
 .modal-backdrop.open{display:flex}
 .modal-box{width:100%;max-width:300px;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 32px rgba(0,0,0,0.6)}
@@ -140,29 +154,6 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .btn-danger{background:#b62324;border:1px solid #f85149;color:#fff;border-radius:6px;padding:5px 11px;font-size:11px;font-weight:700;cursor:pointer}
 .btn-danger:hover{background:#da3633}
 
-
-/* HUD compacto sobre o mapa: % de acerto, vezes calibrado e disparado */
-.map-hud{position:absolute;top:7px;left:8px;z-index:5;pointer-events:none;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100% - 76px);background:rgba(13,17,23,0.84);border:1px solid rgba(48,54,61,0.92);border-radius:8px;padding:4px 9px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.45);transition:border-color .18s}
-.map-hud.pulse{border-color:rgba(88,166,255,0.85)}
-.hud-item{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
-.hud-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.45px;color:#8b949e}
-.hud-val{font-size:12px;font-weight:800;color:#f0f6fc}
-.hud-val.good{color:#3fb950}
-.hud-val.mid{color:#facc15}
-.hud-val.low{color:#f85149}
-.hud-sep{width:1px;height:13px;background:#30363d;flex-shrink:0}
-
-/* Botão em miniatura (cantos limpos em branco) ao lado direito de Hora/Vento p/ confirmar disparo e acerto */
-.float-hit-wrap{position:relative;flex-shrink:0;z-index:10;display:flex;align-items:center;justify-content:center}
-.float-hit-toast{position:absolute;right:0;bottom:calc(100% + 8px);transform:translateY(4px);font-size:10px;font-weight:800;color:#3fb950;background:rgba(13,17,23,0.94);border:1px solid #3fb950;border-radius:6px;padding:2px 7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 2px 8px rgba(0,0,0,0.5)}
-.float-hit-toast.show{opacity:1;transform:translateY(0)}
-.float-hit-btn{position:relative;width:36px;height:36px;padding:2px;border-radius:9px;background:#ffffff;border:2px solid #3fb950;box-shadow:0 3px 10px rgba(0,0,0,0.45);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:transform .1s,box-shadow .15s,border-color .15s}
-.float-hit-btn:hover{transform:scale(1.06);box-shadow:0 5px 14px rgba(63,185,80,0.45)}
-.float-hit-btn:active{transform:scale(0.92)}
-.float-hit-btn.flash{border-color:#56d364;box-shadow:0 0 16px rgba(86,211,100,0.85)}
-.float-hit-btn img{width:100%;height:100%;display:block;border-radius:6px;object-fit:contain;background:#ffffff;pointer-events:none}
-.float-hit-badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#238636;border:1.5px solid #0d1117;color:#ffffff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 2px 5px rgba(0,0,0,0.5);pointer-events:none}
-
 @media (max-width: 720px){
   .modes-row{grid-template-columns:repeat(2,1fr)}
 }
@@ -173,7 +164,10 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
   .hud-lbl{font-size:8px}
   .hud-val{font-size:11px}
   .float-hit-btn{width:36px;height:36px}
+  .cal-bar-row{flex-direction:column;align-items:stretch}
+  .cal-reg-btn{width:100%}
 }
+
 </style>
 </head>
 <body>
@@ -191,27 +185,30 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 
 <div id="appPanel">
   <div class="layout-grid">
-    <!-- Coluna Esquerda: Direção (1h-12h + .1-.5) + Caixa Hora/Vento + Vento (0-26) -->
+    <!-- Coluna Esquerda: Bússola (imagem 3) + Caixa Hora/Vento (imagem 2) + Vento 0-26 -->
     <div class="left-col">
-      <div class="pad-section">
-        <div class="pad-label">Hora</div>
-        <div class="hour-grid" id="hourGrid"></div>
-        <div class="sub-grid" id="subGrid"></div>
+      <div class="compass-row">
+        <div class="compass-wrap">
+          <canvas id="compassCanvas" width="308" height="308"></canvas>
+        </div>
+        <div class="clock-box" title="Posição exata na bússola (.1 a .5 entre horas)">
+          <span class="clock-box-lbl">Hora</span>
+          <div class="clock-box-val" id="clockBoxVal">3h</div>
+        </div>
       </div>
 
       <div class="status-row">
-        <div class="status-box" id="statusBox" title="Hora e vento selecionados">
-          <div class="status-part">
-            <span class="status-lbl">Hora</span>
-            <div class="status-val" id="clockBoxVal">3h</div>
-          </div>
-          <div class="status-sep"></div>
+        <div class="status-box" id="statusBox" title="Vento selecionado e fator ativo">
           <div class="status-part">
             <span class="status-lbl">Vento</span>
             <div class="status-val" id="windBoxVal">0</div>
           </div>
+          <div class="status-sep"></div>
+          <div class="status-part">
+            <span class="status-lbl">Fator</span>
+            <div class="status-val" id="factorBoxVal">100</div>
+          </div>
         </div>
-        <!-- Botão em miniatura ao lado direito de Hora/Vento p/ confirmar disparo e acerto -->
         <div class="float-hit-wrap" id="floatHitWrap">
           <div class="float-hit-toast" id="floatHitToast">+1 acerto</div>
           <button type="button" class="float-hit-btn" id="floatHitBtn" onclick="confirmHitShot()" title="Confirmar disparo realizado e acerto no alvo">
@@ -221,13 +218,12 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
         </div>
       </div>
 
-      <div class="pad-section">
-        <div class="pad-label">Vento</div>
+      <div class="wind-pad-wrap">
         <div class="wind-grid" id="windGrid"></div>
       </div>
     </div>
 
-    <!-- Coluna Direita: Mapa + Força + Modos + Controles -->
+    <!-- Coluna Direita: Mapa + Régua espelho (imagem 6/7) + Modos + Controles -->
     <div class="right-col">
       <div class="map-card">
         <div class="map-wrap">
@@ -240,11 +236,8 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
             <span class="hud-item"><span class="hud-lbl">Disparado</span><span class="hud-val" id="hudShotCount">0</span></span>
           </div>
         </div>
-        <div class="pbar-wrap">
-          <div class="pbar-fill" id="pbarFill"></div>
-          <div class="pbar-ticks">
-            <span>0</span><span>1.0</span><span>2.0</span><span>3.0</span><span>4.0</span>
-          </div>
+        <div class="ruler-wrap mirror" id="mirrorRulerWrap" title="Reflexo da barra de força e da régua de calibração">
+          <canvas id="mirrorRulerCanvas" width="900" height="76"></canvas>
         </div>
       </div>
 
@@ -258,7 +251,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
       <div class="foot-card">
         <div id="infoLine">Dist: <b>8.00</b> (→ Dir) · Alt: <b>+0.00</b></div>
         <div class="foot-btns">
-          <label class="wf-auto-lbl" title="Auto ON: varre dinamicamente os fatores (60–150) buscando o maior ponto de acerto sobre a física calibrada e detecta atalho horizontal V0 (±Δ°). Auto OFF: usa o Fator manual (20 a 250).">
+          <label class="wf-auto-lbl" title="Auto ON: varre dinamicamente os fatores (60–150) e aplica ajustes salvos por tiro.">
             <input type="checkbox" id="autoWfCheck" checked onchange="toggleAutoWf(this.checked)">
             <span>Auto</span>
             <span class="wf-auto-val" id="autoWfVal">100</span>
@@ -269,7 +262,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
             <b id="wfText" style="color:#58a6ff;min-width:26px;text-align:center;display:inline-block">100</b>
             <button class="deg-btn" id="wfPlusBtn">+</button>
           </div>
-          <button class="btn-top" id="calToggleBtn" onclick="toggleCalPanel()" title="Calibração e sincronização com Google Planilhas">⚙ Calibrar<span class="sync-dot" id="syncDot"></span></button>
+          <button class="btn-top" id="calToggleBtn" onclick="toggleCalPanel()" title="Calibração por régua interativa">⚙ Calibrar<span class="sync-dot" id="syncDot"></span></button>
           <button class="btn-top" onclick="swapPins()">⇄ Inverter</button>
           <button class="btn-top" onclick="zeroWind()">Vento 0</button>
         </div>
@@ -277,78 +270,37 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
     </div>
   </div>
 
-  <!-- Painel compacto de Auto-Calibração (dados em texto + apenas campo de erro editável) -->
+  <!-- Painel Calibrar: Botão Registrar e Calibrar à esquerda (imagem 8) + Régua interativa idêntica (imagem 5) -->
   <div class="cal-panel" id="calPanel">
     <div class="cal-head">
-      <div class="cal-title">Calibração de Vento <span>(Auto-Fator &amp; Eixo Y)</span></div>
-      <div class="cal-sub">Preencha apenas o erro do tiro abaixo · Salvo automaticamente no navegador</div>
+      <div class="cal-title">Calibração de Força <span>(Régua Interativa)</span></div>
+      <div class="cal-sub" id="calTargetInfo">Bot: <b>70° · 2.78</b> → Calibração: <b id="calPowerReadout" style="color:#3fb950">2.78</b></div>
     </div>
 
-    <div class="cal-context" id="calContext">
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Fator usado</span>
-        <span class="cal-ctx-val ok" id="ctxFactor">Auto 100 (K = 0.0085)</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Eixo</span>
-        <span class="cal-ctx-val accent" id="ctxAxis">Y 100% (Auto · Isotrópico)</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Condição do vento</span>
-        <span class="cal-ctx-val" id="ctxWindRel">Sem vento (0)</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Relevo vs inimigo</span>
-        <span class="cal-ctx-val" id="ctxRelevo">Mesmo nível (0.00)</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Tiro atual</span>
-        <span class="cal-ctx-val" id="ctxShot">70° · 2.78 · Dist 8.00</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Direção / Vento</span>
-        <span class="cal-ctx-val" id="ctxWindDir">3h (0°) · Vento 0</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Auto-Varredura (60–150)</span>
-        <span class="cal-ctx-val ok" id="ctxAutoSweep">Ótimo 100 · Ind. efeito 100</span>
-      </div>
-      <div class="cal-ctx-item">
-        <span class="cal-ctx-lbl">Atalho V0 (Horizontal)</span>
-        <span class="cal-ctx-val accent" id="ctxV0Shift">--</span>
+    <div class="cal-bar-row">
+      <button type="button" class="cal-reg-btn" onclick="recordCalShot()">Registrar e Calibrar</button>
+      <div class="ruler-wrap interactive" id="calRulerWrap" title="Arraste para a força real que acertou o alvo (peso 1.5x)">
+        <canvas id="calRulerCanvas" width="900" height="76"></canvas>
       </div>
     </div>
 
-    <div class="cal-row">
-      <span class="cal-sub">Após atirar c/ o bot, onde caiu em relação ao ALVO (blocos):</span>
-      <button type="button" class="deg-btn" onclick="stepCalErr(-0.5)">-0.5</button>
-      <button type="button" class="deg-btn" onclick="stepCalErr(-0.1)">-0.1</button>
-      <input type="text" inputmode="decimal" id="calErrInput" class="cal-input" value="0.00" title="Negativo = caiu curto; Positivo = passou do alvo (aceita vírgula ou ponto)">
-      <button type="button" class="deg-btn" onclick="stepCalErr(0.1)">+0.1</button>
-      <button type="button" class="deg-btn" onclick="stepCalErr(0.5)">+0.5</button>
-      <button type="button" class="cal-go" onclick="recordCalShot()">Registrar e Calibrar</button>
-      <button type="button" class="btn-top" onclick="undoCalShot()">Desfazer</button>
-      <button type="button" class="btn-top" onclick="openResetModal()">Resetar</button>
+    <div class="cal-meta">
+      <div class="cal-actions">
+        <button type="button" class="btn-top" onclick="undoCalShot()">Desfazer</button>
+        <button type="button" class="btn-top" onclick="openResetModal()">Resetar</button>
+        <span class="cal-msg" id="calStatusMsg"></span>
+      </div>
+      <span>Salvos: <b id="calCount">0</b> · Fator: <b id="calFactorReadout" style="color:#3fb950">100</b> · Y: <b id="calYReadout" style="color:#58a6ff">100%</b> · Erro: <b id="calRmse">--</b></span>
     </div>
 
-    <div class="cal-head">
-      <span class="cal-sub">Negativo (<b>-1.0</b>) = caiu 1 bloco curto · Positivo (<b>+1.0</b>) = passou 1 bloco.</span>
-      <span class="cal-msg" id="calStatusMsg"></span>
-    </div>
-
-    <div class="cal-stats" id="calStats">
-      <span>Tiros gravados: <b id="calCount">0</b> · Auto-Fator atual: <b id="calFactorReadout" style="color:#3fb950">100</b> (K = <b id="calKReadout">0.0085</b>) · Eixo Y: <b id="calYReadout" style="color:#58a6ff">100%</b></span>
-      <span>Erro médio pós-ajuste: <b id="calRmse">--</b></span>
-    </div>
     <div class="cal-shots-list" id="calShotsList"></div>
 
-    <!-- Sincronização 100% automática com Google Planilhas (sem token e sem precisar clicar) -->
     <div class="sync-box" id="syncPanel">
       <div class="sync-head">
         <span class="sync-title">Nuvem <b>Google Planilhas</b> · Envio automático</span>
         <span class="sync-pill" id="syncStatusPill">Conectando...</span>
       </div>
-      <div class="sync-note" id="syncStatusMsg">Sincronização automática ativa: os dados são enviados e carregados da planilha sem token e sem precisar clicar.</div>
+      <div class="sync-note" id="syncStatusMsg">Sincronização automática ativa.</div>
     </div>
   </div>
 </div>
@@ -366,7 +318,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
     </div>
   </div>
 </div>
-
+</body>
 <script>
 // === CONSTANTES FÍSICAS ISOTRÓPICAS CALIBRADAS (ADUKA - PADRÃO AIMBOT) ===
 // Ajuste mínimo quadrático exato às 4 tabelas Aduka (50°, 60°, 70° e FULL):
@@ -555,27 +507,31 @@ const MAPS = {
   }
 };
 
-// Estado
 let state = {
   mapId: 'metamine_a',
   youU: 2.5,
   targetU: 10.5,
   windSpeed: 0,
-  windHour: 3,   // 1 a 12
-  windSub: 0,    // 0 (exata) ou 1..5 (.1 a .5)
   // windDeg: 0 = direita (3h), 90 = cima (12h), 180 = esquerda (9h), 270 = baixo (6h)
   windDeg: 0,
   mode: '70',
   autoWf: true,
-  autoWfFactor: 100, // 20 a 250 (calibrado automaticamente por tiros reais ou preset)
-  manualWf: 100,     // 20 a 250 (passo de 1 em 1)
-  yRatio: 100,       // 50 a 150 (%) - padrão 100% = isotrópico wx === wy
-  invertWind: false, // false = seta aponta p/ onde sopra; true = inverte 180°
+  autoWfFactor: 100,
+  manualWf: 100,
+  yRatio: 100,
+  invertWind: false,
+  calPower: 2.78,
+  calPowerDirty: false,
+  calOverrides: {}, // chave: "mapa|modo|horaSub|vento|distBucket" -> força calibrada
   calShots: [],
   shotsFired: 0,
   shotsHit: 0,
   updatedAt: 0,
   draggingMap: null,
+  draggingCompass: false,
+  draggingCalRuler: false,
+  calDragStartX: 0,
+  calDragStartP: 2.78,
   pinDragStartX: 0,
   pinDragStartU: 0,
   activeAutoFactor: 100
@@ -832,6 +788,7 @@ function checkTrajectoryCollision(shot) {
   return false;
 }
 
+
 // === COR TÉRMICA DO VENTO (0 = BRANCO ATÉ 26 = VERMELHO) ===
 function getWindColor(w) {
   const t = Math.max(0, Math.min(1, w / 26));
@@ -856,122 +813,154 @@ function getWindColor(w) {
   return { r: 255, g: 56, b: 56, css: 'rgb(255,56,56)', rgba: (a) => `rgba(255,56,56,${a})` };
 }
 
-// === TECLADO DE DIREÇÃO: 1h A 12h (2 LINHAS DE 6) + FRAÇÕES .1 A .5 ===
-function syncWindDeg() {
-  const clockDeg = ((state.windHour % 12) * 30) + (state.windSub * 5);
-  state.windDeg = ((90 - clockDeg) % 360 + 360) % 360;
+
+// === BÚSSOLA 360° COM 72 TRAÇOS (.1 A .5 ENTRE CADA HORA) E CAIXA INDICADORA ===
+const cCanvas = document.getElementById('compassCanvas');
+const cCtx = cCanvas.getContext('2d');
+
+// Converte windDeg (0=3h, 90=12h, 180=9h, 270=6h) em { hour: 1..12, sub: 0..5, step: 0..71 }
+function getClockSubdivision(degMath) {
+  const clockDeg = ((90 - degMath) % 360 + 360) % 360;
+  const step = Math.round(clockDeg / 5) % 72; // 72 divisões (6 por hora -> .0, .1, .2, .3, .4, .5)
+  let hour = Math.floor(step / 6);
+  if (hour === 0) hour = 12;
+  const sub = step % 6;
+  return { hour, sub, step };
 }
 
-function buildDirectionGrids() {
-  const hGrid = document.getElementById('hourGrid');
-  hGrid.innerHTML = '';
-  for (let h = 1; h <= 12; h++) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'hbtn';
-    btn.dataset.hour = String(h);
-    btn.textContent = h + 'h';
-    btn.title = `Definir direção ${h}h`;
-    btn.addEventListener('click', () => setWindHour(h));
-    hGrid.appendChild(btn);
-  }
-
-  const sGrid = document.getElementById('subGrid');
-  sGrid.innerHTML = '';
-  for (let s = 1; s <= 5; s++) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sbtn' + (s === 3 ? ' mid-btn' : '');
-    btn.dataset.sub = String(s);
-    btn.textContent = '.' + s;
-    btn.title = `Fração .${s} (toque novamente para voltar à hora exata)`;
-    btn.addEventListener('click', () => toggleWindSub(s));
-    sGrid.appendChild(btn);
-  }
-}
-
-function setWindHour(h) {
-  state.windHour = h;
-  state.windSub = 0; // ao trocar hora (ou tocar novamente na mesma hora), volta para hora exata
-  syncWindDeg();
-  updateAll();
-}
-
-function toggleWindSub(s) {
-  state.windSub = (state.windSub === s) ? 0 : s;
-  syncWindDeg();
-  updateAll();
-}
-
-function updateDirectionGridUI() {
-  document.querySelectorAll('#hourGrid .hbtn').forEach((btn) => {
-    btn.classList.toggle('active', parseInt(btn.dataset.hour, 10) === state.windHour);
-  });
-  document.querySelectorAll('#subGrid .sbtn').forEach((btn) => {
-    btn.classList.toggle('active', parseInt(btn.dataset.sub, 10) === state.windSub);
-  });
-}
-
-// === TECLADO DE BOTÕES DE VENTO (0 A 26) ===
-function buildWindGrid() {
-  const grid = document.getElementById('windGrid');
-  grid.innerHTML = '';
-  for (let w = 0; w <= 26; w++) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'wbtn' + (w >= 24 ? ' span2' : '');
-    btn.dataset.wind = String(w);
-    btn.textContent = String(w);
-    btn.addEventListener('click', () => setWindSpeed(w));
-    grid.appendChild(btn);
-  }
-}
-
-function setWindSpeed(w) {
-  state.windSpeed = Math.max(0, Math.min(26, w));
-  updateAll();
-}
-
-function updateWindGridUI() {
-  document.querySelectorAll('#windGrid .wbtn').forEach((btn) => {
-    const w = parseInt(btn.dataset.wind, 10);
-    const isActive = (w === state.windSpeed);
-    btn.classList.toggle('active', isActive);
-    if (isActive) {
-      const c = getWindColor(w);
-      btn.style.background = c.css;
-      btn.style.borderColor = c.css;
-      btn.style.color = '#0d1117';
-      btn.style.boxShadow = `0 0 9px ${c.rgba(0.55)}`;
-    } else {
-      btn.style.background = '';
-      btn.style.borderColor = '';
-      btn.style.color = '';
-      btn.style.boxShadow = '';
-    }
-  });
-}
-
-// === CAIXA DE STATUS (HORA + VENTO) ===
-function updateStatusBox() {
-  if (!document.getElementById('windBoxVal') || !document.getElementById('statusBox')) return;
-  const hourEl = document.getElementById('clockBoxVal');
-  if (state.windSub === 0) {
-    hourEl.innerHTML = `${state.windHour}h`;
+function updateClockBox() {
+  const { hour, sub } = getClockSubdivision(state.windDeg);
+  const el = document.getElementById('clockBoxVal');
+  if (sub === 0) {
+    el.innerHTML = `${hour}h`;
   } else {
-    const cls = state.windSub === 3 ? 'sub mid' : 'sub';
-    hourEl.innerHTML = `${state.windHour}h <span class="${cls}">.${state.windSub}</span>`;
+    const cls = sub === 3 ? 'sub mid' : 'sub';
+    el.innerHTML = `${hour}h <span class="${cls}">.${sub}</span>`;
+  }
+}
+
+function drawCompass() {
+  const w = cCanvas.width, h = cCanvas.height;
+  const cx = w / 2, cy = h / 2;
+  const R = 104;
+  const centerR = 27;
+  cCtx.clearRect(0, 0, w, h);
+
+  const activeInfo = getClockSubdivision(state.windDeg);
+
+  // Anel externo nítido estilo relógio
+  cCtx.beginPath();
+  cCtx.arc(cx, cy, R, 0, Math.PI * 2);
+  cCtx.strokeStyle = '#525d6d';
+  cCtx.lineWidth = 3;
+  cCtx.stroke();
+
+  // 72 marcações (a cada 5°): 12 horas principais + 5 traços bem visíveis (.1 a .5) entre cada hora
+  for (let s = 0; s < 72; s++) {
+    const clockDeg = s * 5;
+    const degMath = ((90 - clockDeg) % 360 + 360) % 360;
+    const rad = -degMath * Math.PI / 180;
+    const isHour = (s % 6 === 0);
+    const isMid = (s % 6 === 3); // .3 fica exatamente na metade (15°) entre duas horas
+    const isActive = (s === activeInfo.step);
+
+    const r0 = isHour ? R - 15 : (isMid ? R - 12 : R - 9.5);
+    const r1 = R - 1;
+
+    cCtx.beginPath();
+    cCtx.moveTo(cx + r0 * Math.cos(rad), cy + r0 * Math.sin(rad));
+    cCtx.lineTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
+    if (isActive) {
+      cCtx.strokeStyle = isMid ? '#f85149' : '#58a6ff';
+      cCtx.lineWidth = isHour ? 4.4 : 3.5;
+    } else if (isHour) {
+      cCtx.strokeStyle = '#f0f6fc';
+      cCtx.lineWidth = 3.2;
+    } else if (isMid) {
+      cCtx.strokeStyle = '#e6edf3';
+      cCtx.lineWidth = 2.4;
+    } else {
+      cCtx.strokeStyle = '#c9d1d9';
+      cCtx.lineWidth = 2.1;
+    }
+    cCtx.stroke();
   }
 
-  const c = getWindColor(state.windSpeed);
-  const windEl = document.getElementById('windBoxVal');
-  windEl.textContent = String(state.windSpeed);
-  windEl.style.color = c.css;
-  windEl.style.textShadow = state.windSpeed >= 10 ? `0 0 8px ${c.rgba(0.38)}` : 'none';
+  // Rótulos 1h..12h
+  cCtx.font = '700 19px system-ui, sans-serif';
+  cCtx.textAlign = 'center';
+  cCtx.textBaseline = 'middle';
+  for (let hr = 1; hr <= 12; hr++) {
+    const degMath = ((90 - hr * 30) % 360 + 360) % 360;
+    const rad = -degMath * Math.PI / 180;
+    const rl = R + 24;
+    const isCurrentHour = (hr === activeInfo.hour);
+    cCtx.fillStyle = isCurrentHour ? '#58a6ff' : '#9aa4b2';
+    cCtx.fillText(hr + 'h', cx + rl * Math.cos(rad), cy + rl * Math.sin(rad));
+  }
 
-  const box = document.getElementById('statusBox');
-  box.style.borderColor = state.windSpeed > 0 ? c.rgba(0.55) : '#30363d';
+  // Ponteiro fino livre de 360°
+  const pRad = -state.windDeg * Math.PI / 180;
+  const startX = cx + centerR * Math.cos(pRad);
+  const startY = cy + centerR * Math.sin(pRad);
+  const tipR = R - 14;
+  const tx = cx + tipR * Math.cos(pRad);
+  const ty = cy + tipR * Math.sin(pRad);
+
+  cCtx.beginPath();
+  cCtx.moveTo(startX, startY);
+  cCtx.lineTo(tx, ty);
+  cCtx.strokeStyle = '#6cb6ff';
+  cCtx.lineWidth = 4.2;
+  cCtx.lineCap = 'round';
+  cCtx.stroke();
+
+  // Bolinha na borda do anel
+  const dotX = cx + R * Math.cos(pRad);
+  const dotY = cy + R * Math.sin(pRad);
+  cCtx.beginPath();
+  cCtx.arc(dotX, dotY, 4.5, 0, Math.PI * 2);
+  cCtx.fillStyle = activeInfo.sub === 3 ? '#f85149' : '#58a6ff';
+  cCtx.fill();
+
+  // Miolo central com o valor do vento
+  cCtx.beginPath();
+  cCtx.arc(cx, cy, centerR, 0, Math.PI * 2);
+  cCtx.fillStyle = '#0d1117';
+  cCtx.fill();
+  cCtx.lineWidth = 3;
+  cCtx.strokeStyle = state.windSpeed > 0 ? '#58a6ff' : '#6e7681';
+  cCtx.stroke();
+
+  cCtx.font = '700 27px system-ui, sans-serif';
+  cCtx.fillStyle = state.windSpeed > 0 ? '#58a6ff' : '#e6edf3';
+  cCtx.textAlign = 'center';
+  cCtx.textBaseline = 'middle';
+  cCtx.fillText(String(state.windSpeed), cx, cy + 1);
 }
+
+function setCompassFromPointer(e) {
+  const rect = cCanvas.getBoundingClientRect();
+  const dx = e.clientX - (rect.left + rect.width / 2);
+  const dy = e.clientY - (rect.top + rect.height / 2);
+  if (dx * dx + dy * dy < 36) return;
+  let deg = Math.atan2(-dy, dx) * 180 / Math.PI;
+  state.windDeg = ((deg % 360) + 360) % 360;
+  updateAll();
+}
+
+cCanvas.addEventListener('pointerdown', (e) => {
+  state.draggingCompass = true;
+  cCanvas.setPointerCapture(e.pointerId);
+  setCompassFromPointer(e);
+});
+cCanvas.addEventListener('pointermove', (e) => {
+  if (!state.draggingCompass) return;
+  setCompassFromPointer(e);
+});
+cCanvas.addEventListener('pointerup', () => { state.draggingCompass = false; });
+cCanvas.addEventListener('pointercancel', () => { state.draggingCompass = false; });
+
 
 // === RENDERIZAÇÃO DO MAPA ATIVO E PARÁBOLA ===
 const mCanvas = document.getElementById('mapCanvas');
@@ -1211,6 +1200,7 @@ mCanvas.addEventListener('pointermove', (e) => {
 });
 mCanvas.addEventListener('pointerup', () => { state.draggingMap = null; });
 mCanvas.addEventListener('pointercancel', () => { state.draggingMap = null; });
+
 
 // === PERSISTÊNCIA LOCAL + SINCRONIZAÇÃO AUTOMÁTICA GOOGLE PLANILHAS (SEM TOKEN) ===
 const STORAGE_KEY = 'aduka_calc_cal_v1';
@@ -1549,7 +1539,8 @@ window.addEventListener('pagehide', () => {
   }
 });
 
-// === BOTÕES DE FATOR DE VENTO MANUAL (20 A 250, DE 1 EM 1) ===
+
+
 function adjWf(d) {
   if (state.autoWf) return;
   state.manualWf = Math.max(20, Math.min(250, state.manualWf + d));
@@ -1557,7 +1548,6 @@ function adjWf(d) {
   updateAll();
 }
 
-// === PAINEL DE AUTO-CALIBRAÇÃO (AUTO-FATOR + EIXO Y AUTOMÁTICO + RESET COM SENHA) ===
 const RESET_PASSWORD = '585669';
 let lastModeResults = {};
 let calFeedbackTimer = null;
@@ -1568,9 +1558,7 @@ function setCalMsg(text, isErr) {
   el.textContent = text || '';
   el.classList.toggle('err', !!isErr);
   clearTimeout(calFeedbackTimer);
-  if (text) {
-    calFeedbackTimer = setTimeout(() => { el.textContent = ''; }, 4500);
-  }
+  if (text) calFeedbackTimer = setTimeout(() => { el.textContent = ''; }, 4500);
 }
 
 function toggleCalPanel() {
@@ -1578,6 +1566,7 @@ function toggleCalPanel() {
   const open = panel.classList.toggle('open');
   document.getElementById('calToggleBtn').classList.toggle('cal-open', open);
   if (open) {
+    drawRulers(lastModeResults[state.mode]);
     updateCalUI();
     updateSyncUI();
   }
@@ -1585,13 +1574,6 @@ function toggleCalPanel() {
 
 function parseDecimalInput(raw) {
   return parseFloat(String(raw || '').trim().replace(',', '.'));
-}
-
-function stepCalErr(delta) {
-  const el = document.getElementById('calErrInput');
-  const cur = parseDecimalInput(el.value);
-  const base = Number.isFinite(cur) ? cur : 0;
-  el.value = (base + delta).toFixed(2);
 }
 
 function getWindRelationInfo(dirSign, windSpd, effDeg) {
@@ -1725,6 +1707,7 @@ function fitOptimalScaleAndY(shots) {
   return { scale: bestS, yRatio: bestY, yFitted: fitY };
 }
 
+
 function recalibrateFromShots() {
   if (!state.calShots.length) return;
   const opt = fitOptimalScaleAndY(state.calShots);
@@ -1737,70 +1720,74 @@ function recalibrateFromShots() {
   document.getElementById('autoWfCheck').checked = true;
 }
 
+function getCalOverrideKey(dist) {
+  const cs = getClockSubdivision(state.windDeg);
+  const hKey = cs.sub === 0 ? `${cs.hour}h` : `${cs.hour}h.${cs.sub}`;
+  const dBucket = (Math.round(dist * 2) / 2).toFixed(1);
+  return `${state.mapId}|${state.mode}|${hKey}|${state.windSpeed}|${dBucket}`;
+}
+
 function recordCalShot() {
-  if (state.windSpeed <= 0) {
-    setCalMsg('Selecione um vento maior que 0 antes de registrar.', true);
-    return;
-  }
   const cur = lastModeResults[state.mode];
   if (!cur || !cur.ok) return;
-  const errVal = parseDecimalInput(document.getElementById('calErrInput').value);
-  if (!Number.isFinite(errVal)) {
-    setCalMsg('Digite um número válido (ex.: -0.5 ou +0.8).', true);
-    return;
-  }
-
   const dist = Math.abs(state.targetU - state.youU);
   const dirSign = state.targetU >= state.youU ? 1 : -1;
   const dyU = (getSurfaceH(state.targetU) - getSurfaceH(state.youU)) * currentMap().hToU;
-  const landDist = Math.max(0.05, dist + errVal);
   const effDeg = getEffectiveWindDeg();
   const wRel = getWindRelationInfo(dirSign, state.windSpeed, effDeg);
   const relv = getRelevoInfo(state.youU, state.targetU);
-  const usedFactor = state.autoWf ? state.autoWfFactor : state.manualWf;
 
-  state.calShots.push({
+  const targetP = Math.max(0.05, Math.min(4.00, Math.round(state.calPower * 100) / 100));
+  const errBlocks = +(forwardLandDist(targetP, cur.angle, dirSign, dyU, state.windSpeed, effDeg, getEffectiveWindScale()) - dist).toFixed(2);
+  const key = getCalOverrideKey(dist);
+
+  state.calOverrides[key] = {
     angle: cur.angle,
-    power: +cur.power.toFixed(3),
+    power: targetP,
+    basePower: +cur.power.toFixed(3),
+    updatedAt: Date.now()
+  };
+
+  const cs = getClockSubdivision(state.windDeg);
+  const shotObj = {
+    angle: cur.angle,
+    power: targetP,
+    basePower: +cur.power.toFixed(3),
     dist: +dist.toFixed(2),
-    landDist: +landDist.toFixed(2),
-    errInput: +errVal.toFixed(2),
+    landDist: Math.max(0.05, +(dist + errBlocks).toFixed(2)),
+    errInput: errBlocks,
     dirSign,
     dyU: +dyU.toFixed(3),
     windSpeed: state.windSpeed,
     rawDeg: state.windDeg,
-    hourLbl: state.windSub === 0 ? `${state.windHour}h` : `${state.windHour}h.${state.windSub}`,
+    hourLbl: cs.sub === 0 ? `${cs.hour}h` : `${cs.hour}h.${cs.sub}`,
     usedAuto: state.autoWf,
-    usedFactor,
+    usedFactor: state.autoWf ? state.autoWfFactor : state.manualWf,
     usedYRatio: state.yRatio,
     windRelShort: wRel.short,
     relevoShort: relv.short
-  });
+  };
 
-  const lastShot = state.calShots[state.calShots.length - 1];
-  recalibrateFromShots();
-  document.getElementById('calErrInput').value = '0.00';
-  saveSettings({ immediate: true, event: 'calibracao', logShot: lastShot });
+  state.calShots.push(shotObj);
+  if (state.windSpeed > 0) recalibrateFromShots();
+  state.calPowerDirty = false;
+  saveSettings({ immediate: true, event: 'calibracao', logShot: shotObj });
   updateAll();
-
-  const yFitDone = canAutoFitY(state.calShots);
-  setCalMsg(
-    yFitDone
-      ? `Calibrado: Fator ${state.autoWfFactor} · Eixo Y ${state.yRatio}% (auto)`
-      : `Calibrado: Fator ${state.autoWfFactor} · Eixo Y em 100% (registre tiros horiz. + vert. p/ ajustar Y)`,
-    false
-  );
+  setCalMsg(`Salvo: ${cur.angle}° força ${targetP.toFixed(2)} na régua.`, false);
 }
 
 function undoCalShot() {
   if (!state.calShots.length) return;
-  state.calShots.pop();
-  if (state.calShots.length) recalibrateFromShots();
-  else {
-    state.autoWfFactor = 100;
-    state.manualWf = 100;
-    state.yRatio = 100;
+  const removed = state.calShots.pop();
+  if (removed) {
+    const hKey = removed.hourLbl || '3h';
+    const dBucket = (Math.round((removed.dist || 0) * 2) / 2).toFixed(1);
+    const k = `${state.mapId}|${state.mode}|${hKey}|${removed.windSpeed || 0}|${dBucket}`;
+    delete state.calOverrides[k];
   }
+  if (state.calShots.length) recalibrateFromShots();
+  else { state.autoWfFactor = 100; state.manualWf = 100; state.yRatio = 100; }
+  state.calPowerDirty = false;
   saveSettings({ immediate: true, event: 'desfazer' });
   setCalMsg('Último tiro removido.', false);
   updateAll();
@@ -1832,11 +1819,13 @@ function confirmResetPassword() {
   }
   closeResetModal();
   resetCalibration();
-  setCalMsg('Calibração resetada para o padrão (100 · Y 100%).', false);
+  setCalMsg('Calibração resetada.', false);
 }
 
 function resetCalibration() {
   state.calShots = [];
+  state.calOverrides = {};
+  state.calPowerDirty = false;
   state.shotsFired = 0;
   state.shotsHit = 0;
   state.autoWfFactor = 100;
@@ -1850,71 +1839,16 @@ function resetCalibration() {
 }
 
 function updateCalUI() {
-  const dist = Math.abs(state.targetU - state.youU);
-  const dirSign = state.targetU >= state.youU ? 1 : -1;
-  const effDeg = getEffectiveWindDeg();
   const cur = lastModeResults[state.mode];
   const activeF = state.autoWf ? state.autoWfFactor : state.manualWf;
   const kStr = (K_ADUKA * activeF / 100).toFixed(4);
+  const botP = (cur && cur.ok) ? cur.power : 2.78;
+  const calP = state.calPowerDirty ? state.calPower : botP;
 
-  // Texto automático de contexto (somente leitura)
-  const facEl = document.getElementById('ctxFactor');
-  facEl.textContent = `${state.autoWf ? 'Auto' : 'Manual'} ${activeF} (K = ${kStr})`;
-  facEl.className = 'cal-ctx-val ' + (state.autoWf ? 'ok' : 'accent');
-
-  const yFitted = canAutoFitY(state.calShots);
-  const axisEl = document.getElementById('ctxAxis');
-  if (state.calShots.length === 0) {
-    axisEl.textContent = `Y ${state.yRatio}% (Auto · Isotrópico)`;
-  } else if (yFitted) {
-    axisEl.textContent = `Y ${state.yRatio}% (Auto · Ajustado)`;
-  } else {
-    axisEl.textContent = `Y ${state.yRatio}% (Auto · Base isotrópica)`;
-  }
-
-  const wRel = getWindRelationInfo(dirSign, state.windSpeed, effDeg);
-  const wRelEl = document.getElementById('ctxWindRel');
-  wRelEl.textContent = wRel.text;
-  wRelEl.className = 'cal-ctx-val' + (wRel.cls ? ' ' + wRel.cls : '');
-
-  const relv = getRelevoInfo(state.youU, state.targetU);
-  const relvEl = document.getElementById('ctxRelevo');
-  relvEl.textContent = relv.text;
-  relvEl.className = 'cal-ctx-val' + (relv.cls ? ' ' + relv.cls : '');
-
-  document.getElementById('ctxShot').textContent = (cur && cur.ok)
-    ? `${cur.angle}° · ${cur.power.toFixed(2)} · Dist ${dist.toFixed(2)}`
-    : `Dist ${dist.toFixed(2)}`;
-
-  const hLbl = state.windSub === 0 ? `${state.windHour}h` : `${state.windHour}h.${state.windSub}`;
-  document.getElementById('ctxWindDir').textContent = `${hLbl} (${effDeg}°) · Vento ${state.windSpeed}`;
-
-  const sweepEl = document.getElementById('ctxAutoSweep');
-  if (state.windSpeed > 0 && cur && cur.ok) {
-    sweepEl.textContent = `Ótimo ${lastAutoSweep.bestFactor} (${lastAutoSweep.rangeLbl}) · Ind. ${lastAutoSweep.effIndex}`;
-  } else {
-    sweepEl.textContent = `Ótimo ${state.autoWfFactor} (Vento 0)`;
-  }
-
-  const v0El = document.getElementById('ctxV0Shift');
-  if (lastAutoSweep.v0Shift) {
-    const vs = lastAutoSweep.v0Shift;
-    const ds = vs.delta >= 0 ? `+${vs.delta}` : `${vs.delta}`;
-    const es = vs.err >= 0 ? `+${vs.err.toFixed(2)}` : `${vs.err.toFixed(2)}`;
-    v0El.textContent = `${vs.angle}° (${ds}°) · força V0 ${vs.powerV0.toFixed(2)} (${es} bl)`;
-    v0El.className = 'cal-ctx-val ok';
-  } else if (state.windSpeed <= 0) {
-    v0El.textContent = 'Sem vento (use força V0 normal)';
-    v0El.className = 'cal-ctx-val';
-  } else {
-    v0El.textContent = 'Apenas ventos horiz. (2–4h / 8–10h)';
-    v0El.className = 'cal-ctx-val';
-  }
-
-  // Resumo estatístico
+  document.getElementById('calTargetInfo').innerHTML =
+    `Bot: <b>${cur ? cur.angle : 70}° · ${botP.toFixed(2)}</b> → Régua: <b id="calPowerReadout" style="color:#3fb950">${calP.toFixed(2)}</b>`;
   document.getElementById('calCount').textContent = String(state.calShots.length);
   document.getElementById('calFactorReadout').textContent = String(activeF);
-  document.getElementById('calKReadout').textContent = kStr;
   document.getElementById('calYReadout').textContent = state.yRatio + '%';
 
   if (state.calShots.length > 0) {
@@ -1924,70 +1858,166 @@ function updateCalUI() {
     document.getElementById('calRmse').textContent = '--';
   }
 
-  // Histórico em chips de texto (compatível com tiros antigos salvos no localStorage)
   const list = document.getElementById('calShotsList');
   list.innerHTML = '';
-  state.calShots.slice(-8).forEach((sh) => {
+  state.calShots.slice(-6).forEach((sh) => {
     const chip = document.createElement('span');
     chip.className = 'cal-chip';
-    const sg = sh.errInput >= 0 ? '+' : '';
-    const fTxt = sh.usedFactor ? `${sh.usedAuto === false ? 'Man' : 'Auto'} ${sh.usedFactor}` : 'Auto';
-    const wrTxt = sh.windRelShort ? ` · ${sh.windRelShort}` : '';
-    const rvTxt = sh.relevoShort ? ` · ${sh.relevoShort}` : '';
-    chip.textContent = `${sh.hourLbl} V${sh.windSpeed} · ${fTxt}${wrTxt}${rvTxt} · ${sh.angle}°/${sh.power.toFixed(2)} (${sg}${sh.errInput.toFixed(2)}bl)`;
+    chip.textContent = `${sh.hourLbl} V${sh.windSpeed} ${sh.angle}° → ${Number(sh.power).toFixed(2)}`;
     list.appendChild(chip);
   });
 }
 
-// Eventos do modal de senha (somente dígitos + Enter/Escape)
 (function bindResetModalEvents() {
   const inp = document.getElementById('resetPwdInput');
-  inp.addEventListener('input', () => {
-    inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
-  });
+  inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
   inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      confirmResetPassword();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      closeResetModal();
-    }
+    if (e.key === 'Enter') { e.preventDefault(); confirmResetPassword(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeResetModal(); }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.getElementById('resetModal').classList.contains('open')) {
-      closeResetModal();
-    }
+    if (e.key === 'Escape' && document.getElementById('resetModal').classList.contains('open')) closeResetModal();
   });
 })();
 
 function bindHoldButton(btnId, delta) {
   const btn = document.getElementById(btnId);
-  let holdTimer = null;
-  let repeatTimer = null;
-
-  const stopHold = () => {
-    clearTimeout(holdTimer);
-    clearInterval(repeatTimer);
-    holdTimer = null;
-    repeatTimer = null;
-  };
-
+  let holdTimer = null, repeatTimer = null;
+  const stopHold = () => { clearTimeout(holdTimer); clearInterval(repeatTimer); holdTimer = null; repeatTimer = null; };
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     adjWf(delta);
-    holdTimer = setTimeout(() => {
-      repeatTimer = setInterval(() => adjWf(delta), 65);
-    }, 350);
+    holdTimer = setTimeout(() => { repeatTimer = setInterval(() => adjWf(delta), 65); }, 350);
   });
   btn.addEventListener('pointerup', stopHold);
   btn.addEventListener('pointerleave', stopHold);
   btn.addEventListener('pointercancel', stopHold);
 }
-
 bindHoldButton('wfMinusBtn', -1);
 bindHoldButton('wfPlusBtn', 1);
 
+// === RÉGUAS IDÊNTICAS (0.0 a 4.0 COM .1..9, 1, 2, 3, 4): ESPELHO (SETA) + INTERATIVA (1.5x) ===
+const mirrorCanvas = document.getElementById('mirrorRulerCanvas');
+const mirrorCtx = mirrorCanvas.getContext('2d');
+const calCanvas = document.getElementById('calRulerCanvas');
+const calCtx = calCanvas.getContext('2d');
+const CAL_RULER_WEIGHT = 1.5;
+
+function drawRulerOnCanvas(ctx, w, h, botPower, calPower, isInteractive) {
+  ctx.clearRect(0, 0, w, h);
+  const padL = 22, padR = 22;
+  const usable = w - padL - padR;
+  const pToX = (p) => padL + (Math.max(0, Math.min(4.0, p)) / 4.0) * usable;
+
+  // Preenchimento de força ativa
+  const fillX = pToX(botPower);
+  const grad = ctx.createLinearGradient(padL, 0, padL + usable, 0);
+  grad.addColorStop(0, 'rgba(31,111,61,0.78)');
+  grad.addColorStop(0.55, 'rgba(46,160,67,0.72)');
+  grad.addColorStop(1, 'rgba(86,211,100,0.68)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(padL, 0, Math.max(0, fillX - padL), h);
+
+  // Marcações de 0.0 a 4.0 a cada 0.1 (40 intervalos)
+  for (let i = 0; i <= 40; i++) {
+    const val = i / 10;
+    const x = pToX(val);
+    const isMajor = (i % 10 === 0);
+    const isHalf = (i % 5 === 0);
+    ctx.beginPath();
+    ctx.moveTo(x, 2);
+    ctx.lineTo(x, isMajor ? 24 : (isHalf ? 18 : 13));
+    ctx.strokeStyle = isMajor ? '#e03e3e' : (isHalf ? '#c9d1d9' : '#6e7681');
+    ctx.lineWidth = isMajor ? 3 : (isHalf ? 2 : 1.4);
+    ctx.stroke();
+
+    ctx.font = isMajor ? '800 16px system-ui, sans-serif' : '700 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = isMajor ? '#f0f6fc' : '#9aa4b2';
+    const lbl = isMajor ? String(i / 10) : '.' + (i % 10);
+    ctx.fillText(lbl, x, h - 3);
+  }
+
+  // Na régua espelho (imagem 6/7): mostra apenas uma seta reflexo da régua de calibração
+  if (!isInteractive) {
+    const rx = pToX(calPower);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(rx, 28);
+    ctx.lineTo(rx - 9, 13);
+    ctx.lineTo(rx + 9, 13);
+    ctx.closePath();
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
+    ctx.strokeStyle = '#0d1117';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(rx, 13);
+    ctx.lineTo(rx, 2);
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    // Na régua interativa (imagem 5): marcador arrastável
+    const cx = pToX(calPower);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, 0);
+    ctx.lineTo(cx, h);
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, 16, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = '#0d1117';
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawRulers(cur) {
+  const botP = (cur && cur.ok) ? cur.power : 2.78;
+  const calP = state.calPowerDirty ? state.calPower : botP;
+  drawRulerOnCanvas(mirrorCtx, mirrorCanvas.width, mirrorCanvas.height, botP, calP, false);
+  drawRulerOnCanvas(calCtx, calCanvas.width, calCanvas.height, botP, calP, true);
+}
+
+function rulerPointerX(e) {
+  const rect = calCanvas.getBoundingClientRect();
+  return ((e.clientX - rect.left) / rect.width) * calCanvas.width;
+}
+
+calCanvas.addEventListener('pointerdown', (e) => {
+  const cur = lastModeResults[state.mode];
+  const baseP = state.calPowerDirty ? state.calPower : ((cur && cur.ok) ? cur.power : 2.78);
+  state.draggingCalRuler = true;
+  state.calDragStartX = rulerPointerX(e);
+  state.calDragStartP = baseP;
+  calCanvas.setPointerCapture(e.pointerId);
+});
+
+calCanvas.addEventListener('pointermove', (e) => {
+  if (!state.draggingCalRuler) return;
+  const x = rulerPointerX(e);
+  const dxPx = x - state.calDragStartX;
+  const usable = Math.max(1, calCanvas.width - 44);
+  const dp = (dxPx / (usable * CAL_RULER_WEIGHT)) * 4.0;
+  state.calPower = Math.max(0.0, Math.min(4.0, Math.round((state.calDragStartP + dp) * 100) / 100));
+  state.calPowerDirty = true;
+  updateCalUI();
+  drawRulers(lastModeResults[state.mode]);
+});
+
+calCanvas.addEventListener('pointerup', () => { state.draggingCalRuler = false; });
+calCanvas.addEventListener('pointercancel', () => { state.draggingCalRuler = false; });
 
 // === HUD DE ACERTO (%) SOBRE O MAPA + BOTÃO FLUTUANTE DE DISPARO/ACERTO ===
 let hudPulseTimer = null;
@@ -2082,7 +2112,7 @@ function confirmHitShot() {
   const wRel = getWindRelationInfo(dirSign, state.windSpeed, effDeg);
   const relv = getRelevoInfo(state.youU, state.targetU);
   const hitLog = {
-    hourLbl: state.windSub === 0 ? `${state.windHour}h` : `${state.windHour}h.${state.windSub}`,
+    hourLbl: (() => { const cs = getClockSubdivision(state.windDeg); return cs.sub === 0 ? `${cs.hour}h` : `${cs.hour}h.${cs.sub}`; })(),
     windSpeed: state.windSpeed,
     angle: (cur && cur.ok) ? cur.angle : '',
     power: (cur && cur.ok) ? +cur.power.toFixed(3) : '',
@@ -2113,6 +2143,7 @@ function toggleAutoWf(checked) {
   saveSettings();
   updateAll();
 }
+
 
 
 // === VARREDURA DINÂMICA AUTO-FATOR (60 A 150) & ATALHO HORIZONTAL V0 (±Δ°) ===
@@ -2222,20 +2253,27 @@ function runDynamicAutoFactorSweep(curShot, dist, dirSign, dyTarget) {
 
 let lastAutoSweep = { bestFactor: 100, bestErr: 0, effIndex: 100, rangeLbl: '60–150', v0Shift: null };
 
-// === ATUALIZAÇÃO GERAL ===
+
 function updateAll() {
-  updateDirectionGridUI();
+  drawCompass();
+  updateClockBox();
   updateWindGridUI();
-  updateStatusBox();
 
   const dist = Math.abs(state.targetU - state.youU);
   const dirSign = state.targetU >= state.youU ? 1 : -1;
   const dyH = getSurfaceH(state.targetU) - getSurfaceH(state.youU);
   const dyU = dyH * currentMap().hToU;
 
+  const ovKey = getCalOverrideKey(dist);
+  const ov = state.autoWf ? state.calOverrides[ovKey] : null;
+
   const results = {};
   ['50', '60', '70', 'FULL'].forEach((m) => {
     const r = computeModeResult(m, dist, dirSign, dyU);
+    if (state.autoWf && m === state.mode && ov && Number.isFinite(Number(ov.power))) {
+      r.power = Math.max(0.05, Math.min(4.00, Number(ov.power)));
+      r.simPower = r.power;
+    }
     results[m] = r;
     const el = document.getElementById('val' + m);
     el.innerHTML = `${r.angle}° · ${r.power.toFixed(2)}<span class="dot ${r.hitTerrain ? 'hit' : ''}"></span>`;
@@ -2243,6 +2281,9 @@ function updateAll() {
   lastModeResults = results;
 
   const cur = results[state.mode];
+  if (!state.draggingCalRuler && !state.calPowerDirty && cur && cur.ok) {
+    state.calPower = cur.power;
+  }
 
   const sweep = runDynamicAutoFactorSweep(cur, dist, dirSign, dyU);
   const v0Shift = computeHorizontalV0Shift(state.mode, dist, dirSign, dyU);
@@ -2250,14 +2291,13 @@ function updateAll() {
   lastAutoSweep = sweep;
   state.activeAutoFactor = sweep.bestFactor;
 
+  const activeF = state.autoWf ? sweep.bestFactor : state.manualWf;
+  document.getElementById('factorBoxVal').textContent = String(activeF);
   const autoValEl = document.getElementById('autoWfVal');
   autoValEl.textContent = state.autoWf ? String(sweep.bestFactor) : 'OFF';
   autoValEl.style.color = state.autoWf ? '#3fb950' : '#8b949e';
   document.getElementById('wfText').textContent = state.manualWf;
   document.getElementById('wfManualBox').classList.toggle('disabled', state.autoWf);
-
-  const pct = Math.max(0, Math.min(100, (cur.power / 4.0) * 100));
-  document.getElementById('pbarFill').style.width = pct + '%';
 
   const dirLbl = dirSign > 0 ? '→ Dir' : '← Esq';
   const signAlt = dyH >= 0 ? '+' : '';
@@ -2282,6 +2322,7 @@ function updateAll() {
   updateCalUI();
   updateMapHud(cur, dist, dirSign, dyU);
   drawMap(cur);
+  drawRulers(cur);
 }
 
 function changeMap(mapId) {
@@ -2290,14 +2331,14 @@ function changeMap(mapId) {
   const w = currentMap().widthU;
   state.youU = Math.min(state.youU, w - 0.5);
   state.targetU = Math.min(state.targetU, w - 0.5);
+  state.calPowerDirty = false;
   updateAll();
 }
 
 function selectMode(m) {
   state.mode = m;
-  document.querySelectorAll('.mcard').forEach(c => {
-    c.classList.toggle('active', c.dataset.mode === m);
-  });
+  state.calPowerDirty = false;
+  document.querySelectorAll('.mcard').forEach(c => c.classList.toggle('active', c.dataset.mode === m));
   updateAll();
 }
 
@@ -2305,29 +2346,26 @@ function swapPins() {
   const tmp = state.youU;
   state.youU = state.targetU;
   state.targetU = tmp;
+  state.calPowerDirty = false;
   updateAll();
 }
 
 function zeroWind() {
   state.windSpeed = 0;
+  state.calPowerDirty = false;
   updateAll();
 }
 
 function toggleFull() {
-  if (!document.fullscreenElement) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  } else {
-    document.exitFullscreen().catch(() => {});
-  }
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
 }
 
 loadSettings();
 document.getElementById('autoWfCheck').checked = state.autoWf;
-syncWindDeg();
-buildDirectionGrids();
 buildWindGrid();
 updateAll();
 syncNow(false);
+
 </script>
-</body>
 </html>
