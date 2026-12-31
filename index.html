@@ -63,7 +63,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 /* Coluna direita: Mapa + Régua de força (imagem 6/7) + Modos + Controles */
 .right-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
 .map-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;flex:1}
-.map-wrap{position:relative;width:100%;height:190px;touch-action:none}
+.map-wrap{position:relative;width:100%;height:186px;touch-action:none}
 #mapCanvas{width:100%;height:100%;display:block;border-radius:6px;background:#090d13;touch-action:none}
 
 /* HUD sobre o mapa */
@@ -78,7 +78,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .hud-sep{width:1px;height:13px;background:#30363d;flex-shrink:0}
 
 /* Régua de força idêntica (imagem 6/7 e imagem 5) */
-.ruler-wrap{margin-top:6px;position:relative;height:38px;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:hidden;touch-action:none}
+.ruler-wrap{margin-top:6px;position:relative;height:40px;background:#0d1117;border:1px solid #30363d;border-radius:6px;overflow:hidden;touch-action:none}
 .ruler-canvas{width:100%;height:100%;display:block;touch-action:none}
 .ruler-wrap.interactive{cursor:grab;border-color:#3fb950;box-shadow:inset 0 0 0 1px rgba(63,185,80,0.28)}
 .ruler-wrap.interactive:active{cursor:grabbing}
@@ -104,26 +104,18 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
 .wf-manual-box{display:inline-flex;align-items:center;gap:4px;transition:opacity 0.15s}
 .wf-manual-box.disabled{opacity:0.38;pointer-events:none}
 
-/* Painel Calibrar simplificado: régua interativa (imagem 5) + botão Registrar e Calibrar à esquerda (imagem 8) */
-.btn-top.cal-open{border-color:#58a6ff;color:#58a6ff;background:#132036}
-.cal-panel{display:none;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:11px;color:#c9d1d9}
-.cal-panel.open{display:flex;flex-direction:column;gap:8px}
-.cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.cal-title{font-weight:700;font-size:12px;color:#f0f6fc}
-.cal-title span{color:#3fb950}
-.cal-sub{font-size:10.5px;color:#8b949e}
+/* Bloco de calibração sempre visível: botão Registrar e Calibrar + régua interativa (mesmo tamanho da régua espelho) */
+.cal-panel{background:#161b22;border:1px solid #30363d;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:11px;color:#c9d1d9;display:flex;flex-direction:column;gap:6px}
 .cal-bar-row{display:flex;align-items:center;gap:8px;width:100%}
-.cal-bar-row .ruler-wrap{margin-top:0;flex:1;min-width:0}
-.cal-reg-btn{background:#238636;border:1px solid #3fb950;color:#fff;border-radius:6px;height:38px;padding:0 12px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .12s,transform .06s}
+.cal-bar-row .ruler-wrap{margin-top:0;flex:1;min-width:0;height:40px}
+.cal-reg-btn{background:#238636;border:1px solid #3fb950;color:#fff;border-radius:6px;height:40px;padding:0 12px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background .12s,transform .06s}
 .cal-reg-btn:hover{background:#2ea043}
 .cal-reg-btn:active{transform:scale(0.96)}
-.cal-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;color:#8b949e}
-.cal-meta b{color:#e6edf3}
+.cal-foot-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:10.5px;color:#8b949e}
+.cal-foot-bar b{color:#e6edf3}
 .cal-msg{font-size:10.5px;font-weight:600;color:#3fb950}
 .cal-msg.err{color:#f85149}
 .cal-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.cal-shots-list{display:flex;gap:4px;flex-wrap:wrap;font-size:10px;color:#8b949e}
-.cal-chip{background:#21262d;border:1px solid #30363d;border-radius:4px;padding:2px 6px;color:#c9d1d9}
 
 /* Sync status */
 .sync-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6e7681;margin-left:5px;vertical-align:middle;transition:background .2s,box-shadow .2s}
@@ -237,7 +229,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
           </div>
         </div>
         <div class="ruler-wrap mirror" id="mirrorRulerWrap" title="Reflexo da barra de força e da régua de calibração">
-          <canvas id="mirrorRulerCanvas" width="900" height="76"></canvas>
+          <canvas id="mirrorRulerCanvas" width="900" height="80"></canvas>
         </div>
       </div>
 
@@ -251,7 +243,7 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
       <div class="foot-card">
         <div id="infoLine">Dist: <b>8.00</b> (→ Dir) · Alt: <b>+0.00</b></div>
         <div class="foot-btns">
-          <label class="wf-auto-lbl" title="Auto ON: varre dinamicamente os fatores (60–150) e aplica ajustes salvos por tiro.">
+          <label class="wf-auto-lbl" title="Auto ON: ajusta dinamicamente o fator ótimo (60–150) conforme o cálculo do bot e aplica calibrações salvas.">
             <input type="checkbox" id="autoWfCheck" checked onchange="toggleAutoWf(this.checked)">
             <span>Auto</span>
             <span class="wf-auto-val" id="autoWfVal">100</span>
@@ -270,30 +262,23 @@ body{background:#0d1117;color:#e6edf3;font-family:system-ui,-apple-system,sans-s
     </div>
   </div>
 
-  <!-- Painel Calibrar: Botão Registrar e Calibrar à esquerda (imagem 8) + Régua interativa idêntica (imagem 5) -->
+  <!-- Régua de calibração sempre visível (mesmo tamanho da régua do mapa) -->
   <div class="cal-panel" id="calPanel">
-    <div class="cal-head">
-      <div class="cal-title">Calibração de Força <span>(Régua Interativa)</span></div>
-      <div class="cal-sub" id="calTargetInfo">Bot: <b>70° · 2.78</b> → Calibração: <b id="calPowerReadout" style="color:#3fb950">2.78</b></div>
-    </div>
-
     <div class="cal-bar-row">
       <button type="button" class="cal-reg-btn" onclick="recordCalShot()">Registrar e Calibrar</button>
-      <div class="ruler-wrap interactive" id="calRulerWrap" title="Arraste para a força real que acertou o alvo (peso 1.5x)">
-        <canvas id="calRulerCanvas" width="900" height="76"></canvas>
+      <div class="ruler-wrap interactive" id="calRulerWrap" title="Arraste para a força real (0 a 4.0) que acertou o alvo (peso 1.5x)">
+        <canvas id="calRulerCanvas" width="900" height="80"></canvas>
       </div>
     </div>
 
-    <div class="cal-meta">
+    <div class="cal-foot-bar">
       <div class="cal-actions">
         <button type="button" class="btn-top" onclick="undoCalShot()">Desfazer</button>
         <button type="button" class="btn-top" onclick="openResetModal()">Resetar</button>
         <span class="cal-msg" id="calStatusMsg"></span>
       </div>
-      <span>Salvos: <b id="calCount">0</b> · Fator: <b id="calFactorReadout" style="color:#3fb950">100</b> · Y: <b id="calYReadout" style="color:#58a6ff">100%</b> · Erro: <b id="calRmse">--</b></span>
+      <span>Bot: <b id="calBotReadout">2.78</b> · Régua: <b id="calPowerReadout" style="color:#3fb950">2.78</b> · Salvos: <b id="calCount">0</b> · Fator: <b id="calFactorReadout" style="color:#3fb950">100</b> · Y: <b id="calYReadout" style="color:#58a6ff">100%</b> · Erro: <b id="calRmse">--</b></span>
     </div>
-
-    <div class="cal-shots-list" id="calShotsList"></div>
 
     <div class="sync-box" id="syncPanel">
       <div class="sync-head">
@@ -1881,13 +1866,14 @@ function resetCalibration() {
 
 function updateCalUI() {
   const cur = lastModeResults[state.mode];
-  const activeF = state.autoWf ? state.autoWfFactor : state.manualWf;
-  const kStr = (K_ADUKA * activeF / 100).toFixed(4);
+  const activeF = state.autoWf ? state.activeAutoFactor : state.manualWf;
   const botP = (cur && cur.ok) ? cur.power : 2.78;
   const calP = state.calPowerDirty ? state.calPower : botP;
 
-  document.getElementById('calTargetInfo').innerHTML =
-    `Bot: <b>${cur ? cur.angle : 70}° · ${botP.toFixed(2)}</b> → Régua: <b id="calPowerReadout" style="color:#3fb950">${calP.toFixed(2)}</b>`;
+  const botEl = document.getElementById('calBotReadout');
+  if (botEl) botEl.textContent = `${cur ? cur.angle : 70}° · ${botP.toFixed(2)}`;
+  const pEl = document.getElementById('calPowerReadout');
+  if (pEl) pEl.textContent = calP.toFixed(2);
   document.getElementById('calCount').textContent = String(state.calShots.length);
   document.getElementById('calFactorReadout').textContent = String(activeF);
   document.getElementById('calYReadout').textContent = state.yRatio + '%';
@@ -1898,15 +1884,6 @@ function updateCalUI() {
   } else {
     document.getElementById('calRmse').textContent = '--';
   }
-
-  const list = document.getElementById('calShotsList');
-  list.innerHTML = '';
-  state.calShots.slice(-6).forEach((sh) => {
-    const chip = document.createElement('span');
-    chip.className = 'cal-chip';
-    chip.textContent = `${sh.hourLbl} V${sh.windSpeed} ${sh.angle}° → ${Number(sh.power).toFixed(2)}`;
-    list.appendChild(chip);
-  });
 }
 
 (function bindResetModalEvents() {
@@ -1946,20 +1923,25 @@ const CAL_RULER_WEIGHT = 1.5;
 
 function drawRulerOnCanvas(ctx, w, h, botPower, calPower, isInteractive) {
   ctx.clearRect(0, 0, w, h);
-  const padL = 22, padR = 22;
+  const padL = 14, padR = 14;
   const usable = w - padL - padR;
+  const clampedBot = Math.max(0, Math.min(4.0, botPower));
   const pToX = (p) => padL + (Math.max(0, Math.min(4.0, p)) / 4.0) * usable;
 
-  // Preenchimento de força ativa
-  const fillX = pToX(botPower);
-  const grad = ctx.createLinearGradient(padL, 0, padL + usable, 0);
-  grad.addColorStop(0, 'rgba(31,111,61,0.78)');
-  grad.addColorStop(0.55, 'rgba(46,160,67,0.72)');
-  grad.addColorStop(1, 'rgba(86,211,100,0.68)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(padL, 0, Math.max(0, fillX - padL), h);
+  // Fundo escuro uniforme sem faixas pretas nas pontas
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, w, h);
 
-  // Marcações de 0.0 a 4.0 a cada 0.1 (40 intervalos)
+  // Preenchimento verde de força (0.0 até força do bot, máx 4.0)
+  const fillX = pToX(clampedBot);
+  const grad = ctx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, '#1f6f3d');
+  grad.addColorStop(0.55, '#2ea043');
+  grad.addColorStop(1, '#56d364');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, Math.max(0, fillX), h);
+
+  // 40 intervalos de 0.1 (0.0 a 4.0) com rótulos nítidos 0, .1..9, 1, .1..9, 2, .1..9, 3, .1..9, 4
   for (let i = 0; i <= 40; i++) {
     const val = i / 10;
     const x = pToX(val);
@@ -1967,57 +1949,60 @@ function drawRulerOnCanvas(ctx, w, h, botPower, calPower, isInteractive) {
     const isHalf = (i % 5 === 0);
     ctx.beginPath();
     ctx.moveTo(x, 2);
-    ctx.lineTo(x, isMajor ? 24 : (isHalf ? 18 : 13));
-    ctx.strokeStyle = isMajor ? '#e03e3e' : (isHalf ? '#c9d1d9' : '#6e7681');
-    ctx.lineWidth = isMajor ? 3 : (isHalf ? 2 : 1.4);
+    ctx.lineTo(x, isMajor ? 34 : (isHalf ? 26 : 20));
+    ctx.strokeStyle = isMajor ? '#ff4d4d' : (isHalf ? '#f0f6fc' : '#9aa4b2');
+    ctx.lineWidth = isMajor ? 3.5 : (isHalf ? 2.2 : 1.5);
     ctx.stroke();
 
-    ctx.font = isMajor ? '800 16px system-ui, sans-serif' : '700 12px system-ui, sans-serif';
+    ctx.font = isMajor ? '800 20px system-ui, sans-serif' : '700 13px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillStyle = isMajor ? '#f0f6fc' : '#9aa4b2';
+    ctx.fillStyle = isMajor ? '#ffffff' : '#e6edf3';
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = 3;
     const lbl = isMajor ? String(i / 10) : '.' + (i % 10);
     ctx.fillText(lbl, x, h - 3);
+    ctx.shadowBlur = 0;
   }
 
-  // Na régua espelho (imagem 6/7): mostra apenas uma seta reflexo da régua de calibração
+  // Régua espelho (abaixo do mapa): mostra seta amarela refletindo a régua de calibração
   if (!isInteractive) {
     const rx = pToX(calPower);
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(rx, 28);
-    ctx.lineTo(rx - 9, 13);
-    ctx.lineTo(rx + 9, 13);
+    ctx.moveTo(rx, 42);
+    ctx.lineTo(rx - 11, 22);
+    ctx.lineTo(rx + 11, 22);
     ctx.closePath();
     ctx.fillStyle = '#facc15';
     ctx.fill();
     ctx.strokeStyle = '#0d1117';
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(rx, 13);
+    ctx.moveTo(rx, 22);
     ctx.lineTo(rx, 2);
     ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
   } else {
-    // Na régua interativa (imagem 5): marcador arrastável
+    // Régua interativa: marcador arrastável amarelo
     const cx = pToX(calPower);
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(cx, 0);
     ctx.lineTo(cx, h);
     ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 3.5;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(cx, 16, 8, 0, Math.PI * 2);
+    ctx.arc(cx, 22, 9.5, 0, Math.PI * 2);
     ctx.fillStyle = '#facc15';
     ctx.fill();
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.4;
     ctx.strokeStyle = '#0d1117';
     ctx.stroke();
     ctx.restore();
@@ -2049,7 +2034,7 @@ calCanvas.addEventListener('pointermove', (e) => {
   if (!state.draggingCalRuler) return;
   const x = rulerPointerX(e);
   const dxPx = x - state.calDragStartX;
-  const usable = Math.max(1, calCanvas.width - 44);
+  const usable = Math.max(1, calCanvas.width - 28);
   const dp = (dxPx / (usable * CAL_RULER_WEIGHT)) * 4.0;
   state.calPower = Math.max(0.0, Math.min(4.0, Math.round((state.calDragStartP + dp) * 100) / 100));
   state.calPowerDirty = true;
@@ -2289,7 +2274,9 @@ function runDynamicAutoFactorSweep(curShot, dist, dirSign, dyTarget) {
     + distNorm * (9 * wRatio);
   const effIndex = Math.max(60, Math.min(150, Math.round(rawIdx)));
 
-  return { bestFactor: bestF, bestErr: Number.isFinite(bestErr) ? bestErr : 0, effIndex, rangeLbl: `${fMin}–${fMax}` };
+  // Combina o fator ótimo da varredura com o índice dinâmico do cenário atual
+  const dynFactor = Math.max(60, Math.min(150, Math.round(0.65 * bestF + 0.35 * effIndex)));
+  return { bestFactor: dynFactor, bestErr: Number.isFinite(bestErr) ? bestErr : 0, effIndex, rangeLbl: `${fMin}–${fMax}` };
 }
 
 let lastAutoSweep = { bestFactor: 100, bestErr: 0, effIndex: 100, rangeLbl: '60–150', v0Shift: null };
@@ -2332,7 +2319,10 @@ function updateAll() {
   lastAutoSweep = sweep;
   state.activeAutoFactor = sweep.bestFactor;
 
-  const activeF = state.autoWf ? sweep.bestFactor : state.manualWf;
+  if (state.autoWf && state.windSpeed > 0 && !state.calShots.length) {
+    state.autoWfFactor = sweep.bestFactor;
+  }
+  const activeF = state.autoWf ? (state.calShots.length ? state.autoWfFactor : sweep.bestFactor) : state.manualWf;
   const cW = getWindColor(state.windSpeed);
   const wBoxEl = document.getElementById('windBoxVal');
   wBoxEl.textContent = String(state.windSpeed);
