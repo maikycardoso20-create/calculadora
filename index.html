@@ -962,6 +962,47 @@ cCanvas.addEventListener('pointerup', () => { state.draggingCompass = false; });
 cCanvas.addEventListener('pointercancel', () => { state.draggingCompass = false; });
 
 
+// === TECLADO DE BOTÕES DE VENTO (0 A 26) ===
+function buildWindGrid() {
+  const grid = document.getElementById('windGrid');
+  grid.innerHTML = '';
+  for (let w = 0; w <= 26; w++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'wbtn' + (w >= 24 ? ' span2' : '');
+    btn.dataset.wind = String(w);
+    btn.textContent = String(w);
+    btn.addEventListener('click', () => setWindSpeed(w));
+    grid.appendChild(btn);
+  }
+}
+
+function setWindSpeed(w) {
+  state.windSpeed = Math.max(0, Math.min(26, w));
+  state.calPowerDirty = false;
+  updateAll();
+}
+
+function updateWindGridUI() {
+  document.querySelectorAll('#windGrid .wbtn').forEach((btn) => {
+    const w = parseInt(btn.dataset.wind, 10);
+    const isActive = (w === state.windSpeed);
+    btn.classList.toggle('active', isActive);
+    if (isActive) {
+      const c = getWindColor(w);
+      btn.style.background = c.css;
+      btn.style.borderColor = c.css;
+      btn.style.color = '#0d1117';
+      btn.style.boxShadow = `0 0 9px ${c.rgba(0.55)}`;
+    } else {
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+      btn.style.boxShadow = '';
+    }
+  });
+}
+
 // === RENDERIZAÇÃO DO MAPA ATIVO E PARÁBOLA ===
 const mCanvas = document.getElementById('mapCanvas');
 const mCtx = mCanvas.getContext('2d');
@@ -2292,6 +2333,11 @@ function updateAll() {
   state.activeAutoFactor = sweep.bestFactor;
 
   const activeF = state.autoWf ? sweep.bestFactor : state.manualWf;
+  const cW = getWindColor(state.windSpeed);
+  const wBoxEl = document.getElementById('windBoxVal');
+  wBoxEl.textContent = String(state.windSpeed);
+  wBoxEl.style.color = cW.css;
+  document.getElementById('statusBox').style.borderColor = state.windSpeed > 0 ? cW.rgba(0.55) : '#30363d';
   document.getElementById('factorBoxVal').textContent = String(activeF);
   const autoValEl = document.getElementById('autoWfVal');
   autoValEl.textContent = state.autoWf ? String(sweep.bestFactor) : 'OFF';
